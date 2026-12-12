@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Course Details & Pricing | Iqra Online Quran Academy</title>
+  <meta name="description" content="Explore full syllabus, 1-on-1 live class details, and monthly fee plans for Noorani Qaida, Nazra Quran, Hifz, Tajweed, and Arabic Grammar at Jamia Islamia Arabia Tajweed-ul-Quran." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/jpeg" href="assets/logo.jpg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="top-news-bar">
+    📢 Admissions Open Worldwide • Free 3-Day Live Trial Classes on Zoom / Google Meet • Female Aalimahs Available
+  </div>
+
+  <header class="site-header">
+    <div class="header-capsule">
+      <a href="index.html" class="brand-pill">
+        <div class="brand-logo"><img src="assets/logo.jpg" alt="Logo" /></div>
+        <div class="brand-titles">
+          <span class="brand-name">Jamia Islamia Tajweed-ul-Quran</span>
+          <span class="brand-sub">Iqra Online Quran Academy</span>
+        </div>
+      </a>
+      <button type="button" class="mobile-menu-btn" id="mobileMenuBtn">☰ Menu</button>
+      <nav class="top-nav" id="topNav">
+        <a href="index.html" class="nav-pill">Home</a>
+        <a href="index.html#courses" class="nav-pill active">Courses</a>
+        <a href="index.html#about" class="nav-pill">About Us</a>
+        <a href="index.html#pricing" class="nav-pill">Pricing</a>
+        <a href="index.html#contact" class="nav-pill">Contact Us</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="detail-hero">
+      <div class="container">
+        <a href="index.html#courses" class="back-pill">← All 10 Courses</a>
+        <span class="sec-pill" id="courseNumBadge" style="margin-left:8px;">Course</span>
+        <h1 id="courseTitle" style="font-size:clamp(1.8rem,3.6vw,2.8rem);margin:10px 0 6px;">Loading Course...</h1>
+        <div id="courseUrdu" class="arabic-text" style="font-size:1.45rem;color:var(--gold-light);margin-bottom:10px;"></div>
+        <p id="courseTagline" style="color:var(--muted);max-width:680px;"></p>
+      </div>
+    </section>
+
+    <div class="container detail-grid">
+      <!-- Left: Full Course Content & Syllabus -->
+      <div>
+        <div class="card" style="margin-bottom:20px;">
+          <h2 style="font-size:1.3rem;margin-bottom:10px;">About This Course</h2>
+          <p id="courseOverview" style="color:var(--muted);font-size:0.95rem;margin-bottom:18px;"></p>
+          <div class="about-points" style="margin:0;">
+            <div class="about-point"><strong>⏱️ Duration</strong><span id="courseDuration"></span></div>
+            <div class="about-point"><strong>🎯 Ideal Level</strong><span id="courseLevel"></span></div>
+            <div class="about-point"><strong>💻 Format</strong><span id="courseFormat"></span></div>
+            <div class="about-point"><strong>🧕 Tutors</strong><span id="courseTutors"></span></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:20px;">
+          <h2 style="font-size:1.3rem;margin-bottom:6px;">What You Will Learn (Full Syllabus)</h2>
+          <p style="font-size:0.86rem;color:var(--soft);">Step-by-step live 1-on-1 curriculum with monthly progress reports.</p>
+          <div class="syllabus-list" id="syllabusList"></div>
+        </div>
+
+        <!-- Course Pricing Options Directly Visible -->
+        <div class="card">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
+            <h2 style="font-size:1.25rem;">Monthly Fee Plans for This Course</h2>
+            <div class="currency-switch" style="margin-top:0;">
+              <button type="button" class="currency-btn active" data-region="inr">🇮🇳 India (₹)</button>
+              <button type="button" class="currency-btn" data-region="usd">🌍 Global ($)</button>
+            </div>
+          </div>
+          <div class="pricing-grid" id="coursePlansGrid"></div>
+        </div>
+      </div>
+
+      <!-- Right: Direct Enroll Form for This Course -->
+      <aside class="card" style="position:sticky;top:90px;">
+        <h3 style="font-size:1.25rem;margin-bottom:6px;">Start Free 3-Day Trial</h3>
+        <p style="font-size:0.85rem;color:var(--muted);margin-bottom:16px;">Book your free demo class for <strong id="formCourseLabel">this course</strong> on WhatsApp.</p>
+        <form id="courseEnrollForm" class="form-grid" style="grid-template-columns:1fr;">
+          <div class="form-group">
+            <label for="cName">Student / Parent Name *</label>
+            <input type="text" id="cName" class="input" placeholder="Your name" required />
+          </div>
+          <div class="form-group">
+            <label for="cPhone">Phone / WhatsApp Number *</label>
+            <input type="tel" id="cPhone" class="input" placeholder="+91 98XXXXXXXX" required />
+          </div>
+          <div class="form-group">
+            <label for="cTutor">Student &amp; Tutor Preference *</label>
+            <select id="cTutor" class="input">
+              <option value="Boy (Male Qari Teacher)">Boy (Male Qari Teacher)</option>
+              <option value="Girl (Female Aalimah Teacher)">Girl (Female Aalimah Teacher)</option>
+              <option value="Woman / Sister (Female Aalimah Teacher)">Woman / Sister (Female Aalimah Teacher)</option>
+              <option value="Adult Man (Male Qari Teacher)">Adult Man (Male Qari Teacher)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="cCity">City &amp; Country *</label>
+            <input type="text" id="cCity" class="input" placeholder="e.g., Delhi, India / London, UK" required />
+          </div>
+          <button type="submit" class="btn-wa" style="width:100%;">
+            <svg width="19" height="19" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16.004 3.2c-7.068 0-12.8 5.73-12.8 12.8 0 2.257.59 4.46 1.71 6.404L3.09 28.8l6.564-1.722a12.74 12.74 0 0 0 6.35 1.698h.006c7.066 0 12.796-5.73 12.796-12.8 0-3.42-1.332-6.636-3.75-9.054A12.714 12.714 0 0 0 16.004 3.2zm0 23.418h-.005a10.6 10.6 0 0 1-5.405-1.48l-.388-.23-4.018 1.054 1.072-3.917-.253-.402a10.59 10.59 0 0 1-1.628-5.647c0-5.862 4.77-10.632 10.633-10.632 2.84 0 5.508 1.107 7.515 3.116a10.562 10.562 0 0 1 3.112 7.518c0 5.863-4.772 10.62-10.635 10.62zm5.832-7.956c-.32-.16-1.892-.934-2.185-1.04-.293-.107-.506-.16-.72.16-.213.32-.826 1.04-1.013 1.253-.186.214-.373.24-.693.08-.32-.16-1.35-.498-2.572-1.588-.95-.848-1.592-1.896-1.778-2.216-.187-.32-.02-.493.14-.652.144-.143.32-.373.48-.56.16-.186.213-.32.32-.533.106-.213.053-.4-.027-.56-.08-.16-.72-1.734-.986-2.374-.26-.624-.524-.54-.72-.55-.186-.008-.4-.01-.613-.01-.213 0-.56.08-.853.4-.293.32-1.12 1.094-1.12 2.667s1.146 3.094 1.306 3.307c.16.213 2.256 3.445 5.466 4.83.764.33 1.36.527 1.825.674.767.244 1.465.21 2.017.127.615-.092 1.892-.773 2.158-1.52.267-.746.267-1.386.187-1.52-.08-.133-.293-.213-.613-.373z"/></svg>
+            Book Free Trial on WhatsApp
+          </button>
+        </form>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-row">
+      <span style="font-size:0.84rem;color:var(--soft);">© 2026 Jamia Islamia Arabia Tajweed-ul-Quran • +91 99176 35757</span>
+      <a href="https://codewith.cloud" target="_blank" rel="noopener" class="codewith-pill">⚡ Created by <strong>codewith.cloud</strong></a>
+    </div>
+  </footer>
+
+  <!-- Side Floating Stack: Call -> WhatsApp -> Free Trial Below -->
+  <div class="side-float-stack">
+    <a href="tel:+919917635757" class="side-orb call" title="Call +91 99176 35757" aria-label="Call +91 99176 35757">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+    </a>
+    <a href="https://wa.me/919917635757" target="_blank" rel="noopener" class="side-orb wa" title="WhatsApp +91 99176 35757" aria-label="WhatsApp +91 99176 35757">
+      <svg width="27" height="27" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16.004 3.2c-7.068 0-12.8 5.73-12.8 12.8 0 2.257.59 4.46 1.71 6.404L3.09 28.8l6.564-1.722a12.74 12.74 0 0 0 6.35 1.698h.006c7.066 0 12.796-5.73 12.796-12.8 0-3.42-1.332-6.636-3.75-9.054A12.714 12.714 0 0 0 16.004 3.2zm0 23.418h-.005a10.6 10.6 0 0 1-5.405-1.48l-.388-.23-4.018 1.054 1.072-3.917-.253-.402a10.59 10.59 0 0 1-1.628-5.647c0-5.862 4.77-10.632 10.633-10.632 2.84 0 5.508 1.107 7.515 3.116a10.562 10.562 0 0 1 3.112 7.518c0 5.863-4.772 10.62-10.635 10.62zm5.832-7.956c-.32-.16-1.892-.934-2.185-1.04-.293-.107-.506-.16-.72.16-.213.32-.826 1.04-1.013 1.253-.186.214-.373.24-.693.08-.32-.16-1.35-.498-2.572-1.588-.95-.848-1.592-1.896-1.778-2.216-.187-.32-.02-.493.14-.652.144-.143.32-.373.48-.56.16-.186.213-.32.32-.533.106-.213.053-.4-.027-.56-.08-.16-.72-1.734-.986-2.374-.26-.624-.524-.54-.72-.55-.186-.008-.4-.01-.613-.01-.213 0-.56.08-.853.4-.293.32-1.12 1.094-1.12 2.667s1.146 3.094 1.306 3.307c.16.213 2.256 3.445 5.466 4.83.764.33 1.36.527 1.825.674.767.244 1.465.21 2.017.127.615-.092 1.892-.773 2.158-1.52.267-.746.267-1.386.187-1.52-.08-.133-.293-.213-.613-.373z"/></svg>
+    </a>
+    <a href="#courseEnrollForm" class="side-trial-btn">✨ Free Trial</a>
+  </div>
+
+  <script src="data.js"></script>
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const slug = params.get("c") || "noorani-qaida";
+      const data = window.ACADEMY_DATA;
+      const course = data.courses[slug] || data.courses["noorani-qaida"];
+
+      document.title = `${course.title} | Iqra Online Quran Academy`;
+      document.getElementById("courseNumBadge").textContent = course.num;
+      document.getElementById("courseTitle").textContent = `${course.icon} ${course.title}`;
+      document.getElementById("courseUrdu").textContent = course.urdu;
+      document.getElementById("courseTagline").textContent = course.tagline;
+      document.getElementById("courseOverview").textContent = course.overview;
+      document.getElementById("courseDuration").textContent = course.duration;
+      document.getElementById("courseLevel").textContent = course.level;
+      document.getElementById("courseFormat").textContent = course.format;
+      document.getElementById("courseTutors").textContent = course.tutors;
+      document.getElementById("formCourseLabel").textContent = course.title;
+
+      const sylEl = document.getElementById("syllabusList");
+      sylEl.innerHTML = course.syllabus.map(s => `
+        <div class="syllabus-item">
+          <strong>${s.title}</strong>
+          <span>${s.desc}</span>
+        </div>
+      `).join("");
+
+      const plansGrid = document.getElementById("coursePlansGrid");
+      const planOrder = ["foundation", "standard", "intensive"];
+      plansGrid.innerHTML = planOrder.map(key => {
+        const p = data.plans[key];
+        const isRec = key === course.recommendedPlan;
+        return `
+          <div class="card plan-card ${isRec ? "popular" : ""}" style="padding:18px;">
+            <div>
+              ${isRec ? '<span class="popular-tag">Recommended</span>' : ""}
+              <h3 style="font-size:1rem;">${p.name}</h3>
+              <div class="plan-price" style="font-size:1.85rem;margin:8px 0;">
+                <b class="plan-amt" data-inr="${p.inr}" data-usd="${p.usd}">${p.inr}</b> <span>/ mo</span>
+              </div>
+              <p style="font-size:0.8rem;color:var(--muted);margin-bottom:14px;">${p.summary}</p>
+            </div>
+            <a href="plan.html?p=${key}" class="btn-outline" style="padding:9px 12px;font-size:0.8rem;justify-content:center;">View Plan Syllabus →</a>
+          </div>
+        `;
+      }).join("");
+
+      document.querySelectorAll(".currency-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const reg = btn.getAttribute("data-region");
+          document.querySelectorAll(".currency-btn").forEach(b => b.classList.toggle("active", b === btn));
+          document.querySelectorAll(".plan-amt").forEach(el => {
+            el.textContent = el.getAttribute(`data-${reg}`);
+          });
+        });
+      });
+
+      const mobileBtn = document.getElementById("mobileMenuBtn");
+      const topNav = document.getElementById("topNav");
+      if (mobileBtn && topNav) {
+        mobileBtn.addEventListener("click", () => topNav.classList.toggle("open"));
+      }
+
+      document.getElementById("courseEnrollForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const msg = [
+          "السلام علیکم ورحمتہ اللہ وبرکاتہ",
+          `*Course Inquiry: ${course.title}*`,
+          `👤 Name: ${document.getElementById("cName").value.trim()}`,
+          `📱 Phone: ${document.getElementById("cPhone").value.trim()}`,
+          `🧕 Preference: ${document.getElementById("cTutor").value}`,
+          `🌍 City/Country: ${document.getElementById("cCity").value.trim()}`,
+          "Please share Free 3-Day Trial details."
+        ].join("\n");
+        window.open(`https://wa.me/${data.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+      });
+    })();
+  </script>
+</body>
+</html>
