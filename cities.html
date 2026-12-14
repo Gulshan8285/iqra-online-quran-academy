@@ -18,11 +18,12 @@
     <section class="detail-hero">
       <div class="container">
         <a href="index.html" class="back-pill">← Back to Home</a>
-        <span class="sec-pill" style="margin-left:8px;">36 International Hubs</span>
-        <h1 style="font-size:clamp(1.85rem,3.6vw,2.9rem);margin:10px 0 8px;">Online Quran Classes in 36 Global Cities (Tier 1 &amp; Tier 2)</h1>
-        <p style="color:var(--muted);max-width:740px;">Serving Muslim families across Tier 1 &amp; Tier 2 cities in UAE, Saudi Arabia, UK, USA, Canada, Europe &amp; APAC. Filter by Tier or select any city to open its dedicated local timezone &amp; pricing page.</p>
+        <span class="sec-pill" style="margin-left:8px;">66 India &amp; Global Hubs</span>
+        <h1 style="font-size:clamp(1.85rem,3.6vw,2.9rem);margin:10px 0 8px;">Online Quran Classes in 66 India &amp; Global Cities (Tier 1 &amp; Tier 2)</h1>
+        <p style="color:var(--muted);max-width:740px;">Serving Muslim families across Tier 1 &amp; Tier 2 cities in India (Delhi, Mumbai, Lucknow, Deoband, Muzaffarnagar, Hyderabad, etc.) and worldwide. Filter by Tier or select any city for its dedicated page.</p>
         <div class="currency-switch" id="tierFilter">
-          <button type="button" class="currency-btn active" data-tier="ALL">🌍 All 36 Cities</button>
+          <button type="button" class="currency-btn active" data-tier="ALL">🌍 All 66 Cities</button>
+          <button type="button" class="currency-btn" data-tier="INDIA">🇮🇳 India (30)</button>
           <button type="button" class="currency-btn" data-tier="Tier 1">⭐ Tier 1 Hubs</button>
           <button type="button" class="currency-btn" data-tier="Tier 2">📍 Tier 2 Cities</button>
         </div>
@@ -45,7 +46,12 @@
       const hubs = window.ACADEMY_DATA.internationalHubs || [];
 
       function renderRegions(tierFilter) {
-        const filtered = tierFilter === "ALL" ? hubs : hubs.filter(h => h.tier === tierFilter);
+        const filtered =
+          tierFilter === "ALL"
+            ? hubs
+            : tierFilter === "INDIA"
+            ? hubs.filter(h => h.code === "IN")
+            : hubs.filter(h => h.tier === tierFilter);
         const groups = {};
         filtered.forEach(h => {
           if (!groups[h.region]) groups[h.region] = [];

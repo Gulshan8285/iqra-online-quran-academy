@@ -62,8 +62,13 @@
       .map(([slug, c]) => `<a href="course.html?c=${slug}" class="footer-link">${c.title}</a>`)
       .join("");
 
-    const cityLinks = (data.internationalHubs || [])
-      .slice(0, 12)
+    const featuredCities = [
+      "delhi-ncr", "mumbai", "lucknow", "hyderabad", "muzaffarnagar", "deoband",
+      "dubai", "riyadh", "london", "new-york", "toronto", "sydney"
+    ];
+    const cityLinks = featuredCities
+      .map((slug) => (data.internationalHubs || []).find((h) => h.slug === slug))
+      .filter(Boolean)
       .map((h) => `<a href="city.html?city=${h.slug}" class="footer-city-chip">${h.city} (${h.code})</a>`)
       .join("");
 
@@ -110,7 +115,7 @@
                 <a href="about.html" class="footer-link">About Us &amp; Teachers</a>
                 <a href="courses.html" class="footer-link">All 10 Courses</a>
                 <a href="pricing.html" class="footer-link">Monthly Fee Plans (₹1,499 / ₹1,800)</a>
-                <a href="cities.html" class="footer-link">Global Cities Directory (36+ Hubs)</a>
+                <a href="cities.html" class="footer-link">India &amp; Global Cities (66+ Hubs)</a>
                 <a href="contact.html" class="footer-link">Contact Us &amp; Free Trial</a>
               </div>
             </div>
@@ -124,13 +129,13 @@
               </div>
             </div>
 
-            <!-- Col 4: Target Global Cities -->
+            <!-- Col 4: Target India & Global Cities -->
             <div class="footer-col">
-              <h4>Global Cities (Tier 1 &amp; 2)</h4>
+              <h4>India &amp; Global Cities (Tier 1 &amp; 2)</h4>
               <div class="footer-cities-wrap">
                 ${cityLinks}
               </div>
-              <a href="cities.html" class="footer-link" style="color:var(--gold-light);font-weight:700;margin-top:12px;display:inline-block;">Explore All 36 City Pages →</a>
+              <a href="cities.html" class="footer-link" style="color:var(--gold-light);font-weight:700;margin-top:12px;display:inline-block;">Explore All 66 City Pages →</a>
             </div>
           </div>
 

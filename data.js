@@ -382,6 +382,40 @@ window.ACADEMY_DATA = {
     { slug: "melbourne", city: "Melbourne", country: "Australia", code: "AU", region: "APAC", tier: "Tier 1", tz: "AEST (UTC+10)", localFee: "$68 AUD / mo" },
     { slug: "auckland", city: "Auckland", country: "New Zealand", code: "NZ", region: "APAC", tier: "Tier 2", tz: "NZST (UTC+12)", localFee: "$75 NZD / mo" },
     { slug: "singapore", city: "Singapore", country: "Singapore", code: "SG", region: "APAC", tier: "Tier 1", tz: "SGT (UTC+8)", localFee: "$60 SGD / mo" },
-    { slug: "kuala-lumpur", city: "Kuala Lumpur", country: "Malaysia", code: "MY", region: "APAC", tier: "Tier 2", tz: "MYT (UTC+8)", localFee: "199 MYR / mo" }
+    { slug: "kuala-lumpur", city: "Kuala Lumpur", country: "Malaysia", code: "MY", region: "APAC", tier: "Tier 2", tz: "MYT (UTC+8)", localFee: "199 MYR / mo" },
+
+    // INDIA — TIER 1 METRO HUBS
+    { slug: "delhi-ncr", city: "Delhi NCR", country: "India", code: "IN", region: "India (Tier 1 & Tier 2)", tier: "Tier 1", tz: "IST (UTC+5:30)", localFee: "₹1,499 / mo" },
+    { slug: "mumbai", city: "Mumbai", country: "India", code: "IN", region: "India (Tier 1 & Tier 2)", tier: "Tier 1", tz: "IST (UTC+5:30)", localFee: "₹1,499 / mo" },
+    { slug: "bengaluru", city: "Bengaluru", country: "India", code: "IN", region: "India (Tier 1 & Tier 2)", tier: "Tier 1", tz: "IST (UTC+5:30)", localFee: "₹1,499 / mo" },
+    { slug: "hyderabad", city: "Hyderabad", country: "India", code: "IN", region: "India (Tier 1 & Tier 2)", tier: "Tier 1", tz: "IST (UTC+5:30)", localFee: "₹1,499 / mo" },
+    { slug: "chennai", city: "Chennai", country: "India", code: "IN", region: "India (Tier 1 & Tier 2)", tier: "Tier 1", tz: "IST (UTC+5:30)", localFee: "₹1,499 / mo" },
+    { slug: "kolkata", city: "Kolkata", country: "India", code: "IN", region: "India (Tier 1 & Tier 2)", tier: "Tier 1", tz: "IST (UTC+5:30)", localFee: "₹1,499 / mo" },
+    { slug: "pune", city: "Pune", country: "India", code: "IN", region: "India (Tier 1 & Tier 2)", tier: "Tier 1", tz: "IST (UTC+5:30)", localFee: "₹1,499 / mo" },
+    { slug: "ahmedabad", city: "Ahmedabad", country: "India", code: "IN", region: "India (Tier 1 & Tier 2)", tier: "Tier 1", tz: "IST (UTC+5:30)", localFee: "₹1,499 / mo" },
+
+    // INDIA — TIER 2 CITIES
+    { slug: "muzaffarnagar", city: "Muzaffarnagar", country: "India", code: "IN", region: "India (Tier 1 & Tier 2)", tier: "Tier 2", tz: "IST (UTC+5:30) • HQ", localFee: "₹1,499 / mo" },
+    { slug: "deoband", city: "Deoband", country: "India", code: "IN", region: "India (Tier 1 & Tier 2)", tier: "Tier 2", tz: "IST (UTC+5:30)", localFee: "₹1,499 / mo" },
+    { slug: "saharanpur", city: "Saharanpur", country: "India", code: "IN", region: "India (Tier 1 & Tier 2)", tier: "Tier 2", tz: "IST (UTC+5:30)", localFee: "₹1,499 / mo" },
+    { slug: "meerut", city: "Meerut", country: "India", code: "IN", region: "India (Tier 1 & Tier 2)", tier: "Tier 2", tz: "IST (UTC+5:30)", localFee: "₹1,499 / mo" },
+    { slug: "lucknow", city: "Lucknow", country: "India", code: "IN", region: "India (Tier 1 & Tier 2)", tier: "Tier 2", tz: "IST (UTC+5:30)", localFee: "₹1,499 / mo" },
+    { slug: "aligarh", city: "Aligarh", country: "India", code: "IN", region: "India (Tier 1 & Tier 2)", tier: "Tier 2", tz: "IST (UTC+5:30)", localFee: "₹1,499 / mo" },
+    { slug: "moradabad", city: "Moradabad", country: "India", code: "IN", region: "India (Tier 1 & Tier 2)", tier: "Tier 2", tz: "IST (UTC+5:30)", localFee: "₹1,499 / mo" },
+    { slug: "bareilly", city: "Bareilly", country: "India", code: "IN", region: "India (Tier 1 & Tier 2)", tier: "Tier 2", tz: "IST (UTC+5:30)", localFee: "₹1,499 / mo" },
+    { slug: "kanpur", city: "Kanpur", country: "India", code: "IN", region: "India (Tier 1 & Tier 2)", tier: "Tier 2", tz: "IST (UTC+5:30)", localFee: "₹1,499 / mo" },
+    { slug: "agra", city: "Agra", country: "India", code: "IN", region: "India (Tier 1 & Tier 2)", tier: "Tier 2", tz: "IST (UTC+5:30)", localFee: "₹1,499 / mo" },
+    { slug: "jaipur", city: "Jaipur", country: "India", code: "IN", region: "India (Tier 1 & Tier 2)", tier: "Tier 2", tz: "IST (UTC+5:30)", localFee: "₹1,499 / mo" },
+    { slug: "bhopal", city: "Bhopal", country: "India", code: "IN", region: "India (Tier 1 & Tier 2)", tier: "Tier 2", tz: "IST (UTC+5:30)", localFee: "₹1,499 / mo" },
+    { slug: "indore", city: "Indore", country: "India", code: "IN", region: "India (Tier 1 & Tier 2)", tier: "Tier 2", tz: "IST (UTC+5:30)", localFee: "₹1,499 / mo" },
+    { slug: "patna", city: "Patna", country: "India", code: "IN", region: "India (Tier 1 & Tier 2)", tier: "Tier 2", tz: "IST (UTC+5:30)", localFee: "₹1,499 / mo" },
+    { slug: "ranchi", city: "Ranchi", country: "India", code: "IN", region: "India (Tier 1 & Tier 2)", tier: "Tier 2", tz: "IST (UTC+5:30)", localFee: "₹1,499 / mo" },
+    { slug: "surat", city: "Surat", country: "India", code: "IN", region: "India (Tier 1 & Tier 2)", tier: "Tier 2", tz: "IST (UTC+5:30)", localFee: "₹1,499 / mo" },
+    { slug: "vadodara", city: "Vadodara", country: "India", code: "IN", region: "India (Tier 1 & Tier 2)", tier: "Tier 2", tz: "IST (UTC+5:30)", localFee: "₹1,499 / mo" },
+    { slug: "nagpur", city: "Nagpur", country: "India", code: "IN", region: "India (Tier 1 & Tier 2)", tier: "Tier 2", tz: "IST (UTC+5:30)", localFee: "₹1,499 / mo" },
+    { slug: "aurangabad", city: "Aurangabad", country: "India", code: "IN", region: "India (Tier 1 & Tier 2)", tier: "Tier 2", tz: "IST (UTC+5:30)", localFee: "₹1,499 / mo" },
+    { slug: "srinagar", city: "Srinagar", country: "India", code: "IN", region: "India (Tier 1 & Tier 2)", tier: "Tier 2", tz: "IST (UTC+5:30)", localFee: "₹1,499 / mo" },
+    { slug: "guwahati", city: "Guwahati", country: "India", code: "IN", region: "India (Tier 1 & Tier 2)", tier: "Tier 2", tz: "IST (UTC+5:30)", localFee: "₹1,499 / mo" },
+    { slug: "kozhikode", city: "Kozhikode", country: "India", code: "IN", region: "India (Tier 1 & Tier 2)", tier: "Tier 2", tz: "IST (UTC+5:30)", localFee: "₹1,499 / mo" }
   ]
 };

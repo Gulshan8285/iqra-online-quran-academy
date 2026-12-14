@@ -69,20 +69,29 @@
       .join("");
   }
 
-  // 3b. Render International Hubs (Tier 1 & Tier 2 Global Cities -> each links to city.html?city=<slug>)
+  // 3b. Render India Hubs & International Hubs (Tier 1 & Tier 2 -> city.html?city=<slug>)
+  const indiaHubsGrid = document.getElementById("indiaHubsGrid");
   const hubsGrid = document.getElementById("internationalHubsGrid");
-  if (hubsGrid && data && data.internationalHubs) {
-    hubsGrid.innerHTML = data.internationalHubs
-      .map(
-        (h) => `
-        <a href="city.html?city=${h.slug}" class="city-pill">
-          <span aria-hidden="true">📍</span>
-          <span>${h.city}</span>
-          <span class="code">(${h.code})</span>
-        </a>
-      `
-      )
-      .join("");
+  if (data && data.internationalHubs) {
+    const renderPills = (list) =>
+      list
+        .map(
+          (h) => `
+          <a href="city.html?city=${h.slug}" class="city-pill">
+            <span aria-hidden="true">📍</span>
+            <span>${h.city}</span>
+            <span class="code">(${h.code} • ${h.tier})</span>
+          </a>
+        `
+        )
+        .join("");
+
+    if (indiaHubsGrid) {
+      indiaHubsGrid.innerHTML = renderPills(data.internationalHubs.filter((h) => h.code === "IN"));
+    }
+    if (hubsGrid) {
+      hubsGrid.innerHTML = renderPills(data.internationalHubs.filter((h) => h.code !== "IN"));
+    }
   }
 
   // 4. Currency Switcher (India ₹ <-> Global $)
