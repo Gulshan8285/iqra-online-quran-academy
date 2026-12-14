@@ -33,7 +33,7 @@
             <div class="course-urdu arabic-text">${c.urdu}</div>
             <p class="course-brief">${c.tagline}</p>
           </div>
-          <span class="course-cta"><span>View Syllabus &amp; Pricing</span><span>→</span></span>
+          <span class="course-cta"><span>View Details &amp; Pricing</span><span>→</span></span>
         </a>
       `
       )
@@ -69,14 +69,13 @@
       .join("");
   }
 
-  // 3b. Render International Hubs (Tier 1 & Tier 2 Global Cities)
+  // 3b. Render International Hubs (Tier 1 & Tier 2 Global Cities -> each links to city.html?city=<slug>)
   const hubsGrid = document.getElementById("internationalHubsGrid");
-  const countryInput = document.getElementById("countryInput");
   if (hubsGrid && data && data.internationalHubs) {
     hubsGrid.innerHTML = data.internationalHubs
       .map(
         (h) => `
-        <a href="#contact" class="city-pill" data-city="${h.city} (${h.code})">
+        <a href="city.html?city=${h.slug}" class="city-pill">
           <span aria-hidden="true">📍</span>
           <span>${h.city}</span>
           <span class="code">(${h.code})</span>
@@ -84,14 +83,6 @@
       `
       )
       .join("");
-
-    hubsGrid.querySelectorAll(".city-pill").forEach((pill) => {
-      pill.addEventListener("click", () => {
-        if (countryInput) {
-          countryInput.value = pill.getAttribute("data-city") || "";
-        }
-      });
-    });
   }
 
   // 4. Currency Switcher (India ₹ <-> Global $)

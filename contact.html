@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact Us &amp; Free 3-Day Trial | Iqra Online Quran Academy</title>
+  <meta name="description" content="Contact Jamia Islamia Arabia Tajweed-ul-Quran (+91 99176 35757) for 1-on-1 Online Quran Classes and Free 3-Day Trial on Zoom or Google Meet." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/jpeg" href="assets/logo.jpg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="sharedHeader"></div>
+
+  <main>
+    <section class="detail-hero">
+      <div class="container">
+        <a href="index.html" class="back-pill">← Back to Home</a>
+        <span class="sec-pill" style="margin-left:8px;">Admission Helpline</span>
+        <h1 style="font-size:clamp(1.85rem,3.6vw,2.9rem);margin:10px 0 8px;">Contact Us &amp; Book Free 3-Day Trial</h1>
+        <p style="color:var(--muted);max-width:720px;">Connect directly with <strong>Maulana Muhammad Usman Qasmi</strong> via Call or WhatsApp (<strong>+91 99176 35757</strong>) for timings, female Aalimahs, or admission.</p>
+      </div>
+    </section>
+
+    <section>
+      <div class="container contact-grid">
+        <div class="card">
+          <h2 style="font-size:1.5rem;margin-bottom:10px;">Direct Contact Details</h2>
+          <a href="tel:+919917635757" class="contact-row">
+            <span style="font-size:1.4rem;">📞</span>
+            <div>
+              <strong style="display:block;">Call Helpline</strong>
+              <span style="color:var(--gold-light);font-weight:700;">+91 99176 35757</span>
+            </div>
+          </a>
+          <a href="https://wa.me/919917635757" target="_blank" rel="noopener" class="contact-row">
+            <span style="font-size:1.4rem;">💬</span>
+            <div>
+              <strong style="display:block;">WhatsApp Chat</strong>
+              <span style="color:#4ade80;font-weight:700;">+91 99176 35757</span>
+            </div>
+          </a>
+          <div class="contact-row" style="margin-bottom:0;">
+            <span style="font-size:1.3rem;">📍</span>
+            <span style="font-size:0.86rem;color:var(--muted);">Jamia Islamia Arabia Tajweed-ul-Quran, Vill. Nairana, Mohl. Noorpuri, Eidgah Wala Rasta, Distt. Muzaffarnagar (U.P.) — 251203, India</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:1.35rem;margin-bottom:4px;">Book Free 3-Day Trial</h3>
+          <p style="font-size:0.86rem;color:var(--muted);margin-bottom:16px;">Your details go straight to WhatsApp (+91 99176 35757).</p>
+          <form id="contactPageForm" class="form-grid">
+            <div class="form-group">
+              <label for="cpName">Name *</label>
+              <input type="text" id="cpName" class="input" placeholder="Student / Parent name" required />
+            </div>
+            <div class="form-group">
+              <label for="cpPhone">Phone / WhatsApp *</label>
+              <input type="tel" id="cpPhone" class="input" placeholder="+91 98XXXXXXXX" required />
+            </div>
+            <div class="form-group">
+              <label for="cpCourse">Course *</label>
+              <select id="cpCourse" class="input">
+                <option value="Noorani Qaida">Noorani Qaida</option>
+                <option value="Quran Reading (Nazra)">Quran Reading (Nazra)</option>
+                <option value="Hifz-ul-Quran">Hifz-ul-Quran</option>
+                <option value="Quran with Tajweed">Quran with Tajweed</option>
+                <option value="Islamic Studies & Tarjuma">Islamic Studies &amp; Tarjuma</option>
+                <option value="Basic Islamic Beliefs">Basic Islamic Beliefs</option>
+                <option value="Daily Masnoon Duas">Daily Masnoon Duas</option>
+                <option value="Complete Namaz Course">Complete Namaz Course</option>
+                <option value="Ilm-un-Nahw (Arabic Grammar)">Ilm-un-Nahw (Arabic Grammar)</option>
+                <option value="Ilm-us-Sarf (Arabic Morphology)">Ilm-us-Sarf (Arabic Morphology)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="cpTutor">Tutor Preference *</label>
+              <select id="cpTutor" class="input">
+                <option value="Boy (Male Qari)">Boy (Male Qari)</option>
+                <option value="Girl (Female Aalimah)">Girl (Female Aalimah)</option>
+                <option value="Woman (Female Aalimah)">Woman (Female Aalimah)</option>
+                <option value="Man (Male Qari)">Man (Male Qari)</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label for="cpCity">City &amp; Country *</label>
+              <input type="text" id="cpCity" class="input" placeholder="e.g., Muzaffarnagar / Dubai / London" required />
+            </div>
+            <div class="form-group full">
+              <button type="submit" class="btn-wa" style="width:100%;">Send Free Trial Request on WhatsApp</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="sharedFooter"></div>
+  <div id="sharedFloatStack"></div>
+
+  <script src="data.js"></script>
+  <script src="layout.js"></script>
+  <script>
+    document.getElementById("contactPageForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const msg = [
+        "السلام علیکم ورحمتہ اللہ وبرکاتہ",
+        "*Free 3-Day Trial Inquiry*",
+        `👤 Name: ${document.getElementById("cpName").value.trim()}`,
+        `📱 Phone: ${document.getElementById("cpPhone").value.trim()}`,
+        `📖 Course: ${document.getElementById("cpCourse").value}`,
+        `🎓 Tutor: ${document.getElementById("cpTutor").value}`,
+        `🌍 City/Country: ${document.getElementById("cpCity").value.trim()}`
+      ].join("\n");
+      window.open(`https://wa.me/919917635757?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+    });
+  </script>
+</body>
+</html>

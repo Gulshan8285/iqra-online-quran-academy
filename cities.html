@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Global Cities (Tier 1 &amp; Tier 2) | Iqra Online Quran Academy</title>
+  <meta name="description" content="Explore online Quran classes across 36 Tier 1 & Tier 2 international cities in UAE, Saudi Arabia, UK, USA, Canada, Europe, Australia, Singapore & Malaysia." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/jpeg" href="assets/logo.jpg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="sharedHeader"></div>
+
+  <main>
+    <section class="detail-hero">
+      <div class="container">
+        <a href="index.html" class="back-pill">← Back to Home</a>
+        <span class="sec-pill" style="margin-left:8px;">36 International Hubs</span>
+        <h1 style="font-size:clamp(1.85rem,3.6vw,2.9rem);margin:10px 0 8px;">Online Quran Classes in 36 Global Cities</h1>
+        <p style="color:var(--muted);max-width:740px;">Serving Muslim families across Tier 1 &amp; Tier 2 cities in UAE, Saudi Arabia, UK, USA, Canada, Europe &amp; APAC. Select any city below to open its dedicated local timezone &amp; trial page.</p>
+      </div>
+    </section>
+
+    <section>
+      <div class="container" id="regionsContainer" style="display:flex;flex-direction:column;gap:24px;"></div>
+    </section>
+  </main>
+
+  <div id="sharedFooter"></div>
+  <div id="sharedFloatStack"></div>
+
+  <script src="data.js"></script>
+  <script src="layout.js"></script>
+  <script>
+    (function () {
+      const container = document.getElementById("regionsContainer");
+      const hubs = window.ACADEMY_DATA.internationalHubs || [];
+      const groups = {};
+      hubs.forEach(h => {
+        if (!groups[h.region]) groups[h.region] = [];
+        groups[h.region].push(h);
+      });
+
+      container.innerHTML = Object.entries(groups).map(([region, list]) => `
+        <div class="card hubs-card">
+          <div class="hubs-header">
+            <div>
+              <span class="hubs-kicker">INTERNATIONAL REGION</span>
+              <h2>${region}</h2>
+            </div>
+            <span class="hubs-count-pill">${list.length} Cities</span>
+          </div>
+          <div class="hubs-grid">
+            ${list.map(h => `
+              <a href="city.html?city=${h.slug}" class="city-pill">
+                <span aria-hidden="true">📍</span>
+                <span>${h.city}</span>
+                <span class="code">(${h.code})</span>
+              </a>
+            `).join("")}
+          </div>
+        </div>
+      `).join("");
+    })();
+  </script>
+</body>
+</html>
