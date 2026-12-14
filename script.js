@@ -27,7 +27,7 @@
           <div>
             <div class="course-head">
               <div class="course-icon">${c.icon}</div>
-              <span class="course-tag">${c.num}</span>
+              <span class="course-tag">${c.num} • ${c.startingPrice || "₹1,499/mo"}</span>
             </div>
             <h3>${c.title}</h3>
             <div class="course-urdu arabic-text">${c.urdu}</div>

@@ -30,9 +30,9 @@
           <h2 style="font-size:1.3rem;margin-bottom:10px;">Why Families in <span id="cityNameInline">Your City</span> Choose Us</h2>
           <div class="about-points">
             <div class="about-point"><strong>⏰ Local Timezone</strong><span id="cityTzInfo">Matched to your schedule</span></div>
+            <div class="about-point"><strong>💎 Local Tuition Fee</strong><span id="cityLocalFee">Affordable monthly plans</span></div>
             <div class="about-point"><strong>🧕 Female Aalimahs</strong><span>Private classes for sisters &amp; girls</span></div>
             <div class="about-point"><strong>💻 Zoom &amp; Google Meet</strong><span>1-on-1 live interactive screen-sharing</span></div>
-            <div class="about-point"><strong>📊 Monthly Reports</strong><span>Attendance + Certificate of Completion</span></div>
           </div>
         </div>
 
@@ -91,11 +91,12 @@
       const hub = (data.internationalHubs || []).find(h => h.slug === slug) || data.internationalHubs[0];
 
       document.title = `Online Quran Classes in ${hub.city}, ${hub.country} | Iqra Online Quran Academy`;
-      document.getElementById("cityRegionBadge").textContent = `${hub.region} • ${hub.tz}`;
+      document.getElementById("cityRegionBadge").textContent = `${hub.region} • ${hub.tier} Hub • ${hub.tz}`;
       document.getElementById("cityHeading").textContent = `Online Quran Classes in ${hub.city}, ${hub.country}`;
       document.getElementById("cityLead").textContent = `Learn Noorani Qaida, Nazra Quran with Tajweed, Hifz-ul-Quran, and Islamic Studies 1-on-1 from home in ${hub.city} (${hub.tz}) with Maulana Muhammad Usman Qasmi & certified Female Aalimahs.`;
       document.getElementById("cityNameInline").textContent = hub.city;
       document.getElementById("cityTzInfo").textContent = `${hub.tz} • Flexible Morning & Evening Slots`;
+      document.getElementById("cityLocalFee").textContent = `${hub.localFee || "$45 USD / mo"} • 3 Days Free Trial`;
       document.getElementById("cityFormLabel").textContent = `${hub.city} (${hub.country})`;
 
       document.getElementById("cityCoursesList").innerHTML = Object.entries(data.courses).slice(0, 6).map(([cSlug, c]) => `

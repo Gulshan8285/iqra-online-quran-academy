@@ -40,21 +40,29 @@
         </div>
 
         <div class="card" style="margin-bottom:20px;">
+          <h2 style="font-size:1.3rem;margin-bottom:8px;">Key Learning Outcomes</h2>
+          <ul class="plan-list" id="courseOutcomesList" style="margin-bottom:0;"></ul>
+        </div>
+
+        <div class="card" style="margin-bottom:20px;">
           <h2 style="font-size:1.3rem;margin-bottom:6px;">What You Will Learn (Full Syllabus)</h2>
           <p style="font-size:0.86rem;color:var(--soft);">Step-by-step live 1-on-1 curriculum with monthly progress reports.</p>
           <div class="syllabus-list" id="syllabusList"></div>
         </div>
 
-        <!-- Course Pricing Options Directly Visible -->
+        <!-- Course-Specific Pricing Tiers -->
         <div class="card">
           <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
-            <h2 style="font-size:1.25rem;">Monthly Fee Plans for This Course</h2>
+            <div>
+              <h2 style="font-size:1.25rem;" id="coursePricingHeading">Course Fee Plans</h2>
+              <p style="font-size:0.82rem;color:var(--soft);">Tailored monthly fee options specifically for this course</p>
+            </div>
             <div class="currency-switch" style="margin-top:0;">
               <button type="button" class="currency-btn active" data-region="inr">🇮🇳 India (₹)</button>
               <button type="button" class="currency-btn" data-region="usd">🌍 Global ($)</button>
             </div>
           </div>
-          <div class="pricing-grid" id="coursePlansGrid"></div>
+          <div class="pricing-grid" id="coursePlansGrid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr));"></div>
         </div>
       </div>
 
@@ -117,6 +125,11 @@
       document.getElementById("courseTutors").textContent = course.tutors;
       document.getElementById("formCourseLabel").textContent = course.title;
 
+      const outEl = document.getElementById("courseOutcomesList");
+      if (outEl && course.outcomes) {
+        outEl.innerHTML = course.outcomes.map(o => `<li>${o}</li>`).join("");
+      }
+
       const sylEl = document.getElementById("syllabusList");
       sylEl.innerHTML = course.syllabus.map(s => `
         <div class="syllabus-item">
@@ -125,25 +138,23 @@
         </div>
       `).join("");
 
+      document.getElementById("coursePricingHeading").textContent = `${course.title} — Fee Plans`;
+
       const plansGrid = document.getElementById("coursePlansGrid");
-      const planOrder = ["foundation", "standard", "intensive"];
-      plansGrid.innerHTML = planOrder.map(key => {
-        const p = data.plans[key];
-        const isRec = key === course.recommendedPlan;
-        return `
-          <div class="card plan-card ${isRec ? "popular" : ""}" style="padding:18px;">
-            <div>
-              ${isRec ? '<span class="popular-tag">Recommended</span>' : ""}
-              <h3 style="font-size:1rem;">${p.name}</h3>
-              <div class="plan-price" style="font-size:1.85rem;margin:8px 0;">
-                <b class="plan-amt" data-inr="${p.inr}" data-usd="${p.usd}">${p.inr}</b> <span>/ mo</span>
-              </div>
-              <p style="font-size:0.8rem;color:var(--muted);margin-bottom:14px;">${p.summary}</p>
+      const tiers = course.pricingTiers || [];
+      plansGrid.innerHTML = tiers.map(t => `
+        <div class="card plan-card ${t.popular ? "popular" : ""}" style="padding:18px;">
+          <div>
+            ${t.popular ? '<span class="popular-tag">⭐ Recommended</span>' : ""}
+            <h3 style="font-size:1rem;">${t.name}</h3>
+            <div class="plan-price" style="font-size:1.85rem;margin:8px 0;">
+              <b class="plan-amt" data-inr="${t.inr}" data-usd="${t.usd}">${t.inr}</b> <span>/ mo</span>
             </div>
-            <a href="plan.html?p=${key}" class="btn-outline" style="padding:9px 12px;font-size:0.8rem;justify-content:center;">View Plan Syllabus →</a>
+            <p style="font-size:0.81rem;color:var(--muted);margin-bottom:14px;">${t.desc}</p>
           </div>
-        `;
-      }).join("");
+          <a href="#courseEnrollForm" class="${t.popular ? "btn-gold" : "btn-outline"}" style="padding:9px 12px;font-size:0.8rem;justify-content:center;">Book Free 3-Day Trial →</a>
+        </div>
+      `).join("");
 
       document.querySelectorAll(".currency-btn").forEach(btn => {
         btn.addEventListener("click", () => {

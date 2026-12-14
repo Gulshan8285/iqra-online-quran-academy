@@ -66,23 +66,35 @@ img {
    TOP NEWS / ANNOUNCEMENT BAR & CLEAN CIRCULAR HEADER
    ========================================================================== */
 .top-news-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 960;
   background: #07291f;
   border-bottom: 1px solid var(--border-gold);
   color: var(--gold-light);
   font-size: 0.78rem;
   font-weight: 600;
   text-align: center;
-  padding: 7px 14px;
+  padding: 6px 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .site-header {
-  position: sticky;
-  top: 10px;
-  z-index: 900;
+  position: fixed;
+  top: 32px;
+  left: 0;
+  right: 0;
+  z-index: 950;
   padding: 8px 14px 0;
+  pointer-events: none;
 }
 
 .header-capsule {
+  pointer-events: auto;
   width: min(1180px, 100%);
   margin-inline: auto;
   display: flex;
@@ -94,6 +106,10 @@ img {
   background: rgba(7, 32, 25, 0.94);
   border: 1px solid var(--border);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+main {
+  padding-top: 98px;
 }
 
 .brand-pill {
