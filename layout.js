@@ -10,6 +10,22 @@
 
   const path = window.location.pathname.split("/").pop() || "index.html";
   const data = window.ACADEMY_DATA;
+  const SITE_ORIGIN = "https://jamiaislamiatajweed-ul-quranonlineacademy.com";
+
+  // 0. Ensure every subpage & dynamic query page (?c=..., ?city=..., ?p=...) has an accurate Canonical URL & Robots tag for Googlebot
+  if (!document.querySelector('link[rel="canonical"]')) {
+    const link = document.createElement("link");
+    link.rel = "canonical";
+    const cleanPath = path === "index.html" ? "/" : `/${path}`;
+    link.href = `${SITE_ORIGIN}${cleanPath}${window.location.search || ""}`;
+    document.head.appendChild(link);
+  }
+  if (!document.querySelector('meta[name="robots"]')) {
+    const robots = document.createElement("meta");
+    robots.name = "robots";
+    robots.content = "index, follow, max-image-preview:large, max-snippet:-1";
+    document.head.appendChild(robots);
+  }
 
   function isActive(pageList) {
     return pageList.includes(path) ? "active" : "";
