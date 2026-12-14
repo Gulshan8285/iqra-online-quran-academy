@@ -69,6 +69,31 @@
       .join("");
   }
 
+  // 3b. Render International Hubs (Tier 1 & Tier 2 Global Cities)
+  const hubsGrid = document.getElementById("internationalHubsGrid");
+  const countryInput = document.getElementById("countryInput");
+  if (hubsGrid && data && data.internationalHubs) {
+    hubsGrid.innerHTML = data.internationalHubs
+      .map(
+        (h) => `
+        <a href="#contact" class="city-pill" data-city="${h.city} (${h.code})">
+          <span aria-hidden="true">📍</span>
+          <span>${h.city}</span>
+          <span class="code">(${h.code})</span>
+        </a>
+      `
+      )
+      .join("");
+
+    hubsGrid.querySelectorAll(".city-pill").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        if (countryInput) {
+          countryInput.value = pill.getAttribute("data-city") || "";
+        }
+      });
+    });
+  }
+
   // 4. Currency Switcher (India ₹ <-> Global $)
   document.querySelectorAll(".currency-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -80,10 +105,11 @@
     });
   });
 
-  // 5. Scroll-Driven Child Reading Open Quran -> Child Closing Quran Animation
+  // 5. Scroll-Driven Young Qari + Child Reading Open Quran -> Child Closing Quran Animation
   const heroTrack = document.getElementById("heroScrollTrack");
-  const sceneOpenImg = document.getElementById("sceneOpenImg");
-  const sceneClosedImg = document.getElementById("sceneClosedImg");
+  const svgQuranLeft = document.getElementById("svgQuranLeft");
+  const svgQuranClosed = document.getElementById("svgQuranClosed");
+  const svgNoorAura = document.getElementById("svgNoorAura");
   const hudBook3D = document.getElementById("hudBook3D");
   const scrollProgressFill = document.getElementById("scrollProgressFill");
   const scrollPercentText = document.getElementById("scrollPercentText");
@@ -115,8 +141,15 @@
     const progress = clamp((scrollY - heroTop) / heroRange, 0, 1);
     const blend = clamp((progress - 0.08) / 0.76, 0, 1);
 
-    if (sceneOpenImg && sceneClosedImg) {
-      sceneClosedImg.style.opacity = blend.toFixed(3);
+    // Physically fold the left Quran wing across onto the right wing & reveal closed cover
+    if (svgQuranLeft && svgQuranClosed) {
+      const scaleX = (1 - blend * 2).toFixed(3);
+      svgQuranLeft.setAttribute("transform", `scale(${scaleX}, 1)`);
+      svgQuranLeft.style.opacity = blend > 0.55 ? "0" : "1";
+      svgQuranClosed.style.opacity = blend > 0.55 ? ((blend - 0.55) / 0.45).toFixed(3) : "0";
+    }
+    if (svgNoorAura) {
+      svgNoorAura.style.opacity = clamp(1 - blend * 0.85, 0.15, 1).toFixed(2);
     }
     if (hudBook3D) {
       hudBook3D.style.setProperty("--close-progress", blend.toFixed(3));

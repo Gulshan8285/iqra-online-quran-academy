@@ -202,8 +202,8 @@ window.ACADEMY_DATA = {
     "foundation": {
       name: "Foundation Qaida & Duas",
       badge: "Starter Plan",
-      inr: "₹799",
-      usd: "$29",
+      inr: "₹1,499",
+      usd: "$45",
       period: "per month",
       summary: "Best for kids (4–8 yrs) and beginners starting Noorani Qaida, Basic Beliefs, Daily Duas & Namaz.",
       includedCourses: ["Noorani Qaida", "Daily Masnoon Duas", "Complete Namaz Course", "Basic Islamic Beliefs"],
@@ -218,8 +218,8 @@ window.ACADEMY_DATA = {
     "standard": {
       name: "1-on-1 Nazra & Tajweed",
       badge: "Most Popular • Official Academy Plan",
-      inr: "₹999",
-      usd: "$39",
+      inr: "₹1,800",
+      usd: "$55",
       period: "per month",
       summary: "Complete 1-on-1 Quran reading with Tajweed, Makharij, Islamic Studies & Namaz for all ages.",
       includedCourses: ["Quran Reading (Nazra)", "Quran with Tajweed", "Islamic Studies & Tarjuma", "Daily Masnoon Duas & Namaz"],
@@ -234,7 +234,7 @@ window.ACADEMY_DATA = {
     "intensive": {
       name: "Hifz & Aalimiyat Intensive",
       badge: "Advanced & Memorization",
-      inr: "₹1,499",
+      inr: "₹1,800",
       usd: "$55",
       period: "per month",
       summary: "Extended daily 1-on-1 coaching for Hifz-ul-Quran, Ilm-un-Nahw & Ilm-us-Sarf under senior scholars.",
@@ -247,5 +247,43 @@ window.ACADEMY_DATA = {
         "Official Sanad / Certificate of Completion"
       ]
     }
-  }
+  },
+  internationalHubs: [
+    { city: "Dubai", code: "AE" },
+    { city: "Abu Dhabi", code: "AE" },
+    { city: "Sharjah", code: "AE" },
+    { city: "Riyadh", code: "SA" },
+    { city: "Jeddah", code: "SA" },
+    { city: "Dammam", code: "SA" },
+    { city: "Doha", code: "QA" },
+    { city: "Kuwait City", code: "KW" },
+    { city: "Muscat", code: "OM" },
+    { city: "Manama", code: "BH" },
+    { city: "London", code: "GB" },
+    { city: "Birmingham", code: "GB" },
+    { city: "Manchester", code: "GB" },
+    { city: "Bradford", code: "GB" },
+    { city: "Leeds", code: "GB" },
+    { city: "Leicester", code: "GB" },
+    { city: "Luton", code: "GB" },
+    { city: "Paris", code: "FR" },
+    { city: "Berlin", code: "DE" },
+    { city: "Frankfurt", code: "DE" },
+    { city: "Amsterdam", code: "NL" },
+    { city: "New York", code: "US" },
+    { city: "Chicago", code: "US" },
+    { city: "Houston", code: "US" },
+    { city: "Dallas", code: "US" },
+    { city: "Detroit", code: "US" },
+    { city: "Los Angeles", code: "US" },
+    { city: "Toronto", code: "CA" },
+    { city: "Mississauga", code: "CA" },
+    { city: "Brampton", code: "CA" },
+    { city: "Calgary", code: "CA" },
+    { city: "Sydney", code: "AU" },
+    { city: "Melbourne", code: "AU" },
+    { city: "Auckland", code: "NZ" },
+    { city: "Singapore", code: "SG" },
+    { city: "Kuala Lumpur", code: "MY" }
+  ]
 };

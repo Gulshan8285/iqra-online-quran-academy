@@ -11,7 +11,7 @@
 
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Jamia Islamia Arabia Tajweed-ul-Quran | Iqra Online Quran Academy" />
-  <meta property="og:description" content="1-on-1 Live Online Quran & Tajweed Classes on Zoom / Google Meet for Kids, Men & Women. Monthly Fee from ₹799/-. Free 3-Day Trial!" />
+  <meta property="og:description" content="1-on-1 Live Online Quran & Tajweed Classes on Zoom / Google Meet for Kids, Men & Women. Monthly Fee from ₹1,499/-. Free 3-Day Trial!" />
   <meta property="og:image" content="assets/logo.jpg" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -43,7 +43,7 @@
           "postalCode": "251203",
           "addressCountry": "IN"
         },
-        "areaServed": ["Worldwide", "IN", "US", "GB", "AE", "SA", "CA", "AU"]
+        "areaServed": ["Worldwide", "IN", "AE", "SA", "QA", "KW", "OM", "BH", "GB", "US", "CA", "FR", "DE", "NL", "AU", "NZ", "SG", "MY"]
       }
     ]
   }
@@ -76,6 +76,7 @@
         <a href="#courses" class="nav-pill">Courses</a>
         <a href="#about" class="nav-pill">About Us</a>
         <a href="#pricing" class="nav-pill">Pricing</a>
+        <a href="#international-hubs" class="nav-pill">Global Cities</a>
         <a href="#contact" class="nav-pill">Contact Us</a>
       </nav>
     </div>
@@ -108,7 +109,7 @@
             <div class="hero-chips">
               <span class="chip">✅ Free 3-Day Trial</span>
               <span class="chip">🧕 Female Aalimahs</span>
-              <span class="chip">💎 From ₹799/mo</span>
+              <span class="chip">💎 From ₹1,499/mo</span>
             </div>
           </div>
 
@@ -121,9 +122,139 @@
               <span class="state-badge" id="bookStateBadge">📖 Quran Open</span>
             </div>
 
-            <div class="cinema-box">
-              <img src="assets/hero-open-scene.png" alt="Child reading open Quran with teacher" class="scene-img" id="sceneOpenImg" />
-              <img src="assets/hero-closed-scene.png" alt="Child closing Quran after lesson" class="scene-img" id="sceneClosedImg" />
+            <div class="cinema-box" id="cinemaBox">
+              <!-- Custom Young Qari & Child Interactive Scroll Scene (0% = Open Glowing Quran, 100% = Child Closes Quran) -->
+              <svg viewBox="0 0 800 500" class="scene-svg" aria-label="Young Qari teaching child to read and close the Holy Quran">
+                <defs>
+                  <radialGradient id="bgGlow" cx="50%" cy="42%" r="60%">
+                    <stop offset="0%" stop-color="#0f4c3a"/>
+                    <stop offset="65%" stop-color="#062219"/>
+                    <stop offset="100%" stop-color="#03110d"/>
+                  </radialGradient>
+                  <radialGradient id="noorGlow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#fde047" stop-opacity="0.75"/>
+                    <stop offset="55%" stop-color="#eab308" stop-opacity="0.22"/>
+                    <stop offset="100%" stop-color="#eab308" stop-opacity="0"/>
+                  </radialGradient>
+                  <linearGradient id="skinYoung" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#f3c6a5"/>
+                    <stop offset="100%" stop-color="#dfa37d"/>
+                  </linearGradient>
+                  <linearGradient id="skinChild" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#f8d2b6"/>
+                    <stop offset="100%" stop-color="#e5ae8a"/>
+                  </linearGradient>
+                  <linearGradient id="waistcoat" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#1e3a32"/>
+                    <stop offset="100%" stop-color="#0c1d18"/>
+                  </linearGradient>
+                  <linearGradient id="woodRehal" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#92542b"/>
+                    <stop offset="100%" stop-color="#5c3114"/>
+                  </linearGradient>
+                  <linearGradient id="quranCover" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#047857"/>
+                    <stop offset="100%" stop-color="#064e3b"/>
+                  </linearGradient>
+                </defs>
+
+                <!-- Mosque Archway Backdrop -->
+                <rect width="800" height="500" fill="url(#bgGlow)"/>
+                <path d="M90 500 V190 Q90 80 210 60 Q330 80 330 190 V500 Z" fill="#072a20" opacity="0.55"/>
+                <path d="M270 500 V150 Q270 40 400 25 Q530 40 530 150 V500 Z" fill="#083024" opacity="0.65"/>
+                <path d="M470 500 V190 Q470 80 590 60 Q710 80 710 190 V500 Z" fill="#072a20" opacity="0.55"/>
+
+                <!-- Warm Hanging Lanterns -->
+                <g opacity="0.9">
+                  <line x1="150" y1="0" x2="150" y2="75" stroke="#d4af37" stroke-width="2"/>
+                  <rect x="138" y="75" width="24" height="34" rx="8" fill="#fde047" opacity="0.85"/>
+                  <circle cx="150" cy="92" r="28" fill="url(#noorGlow)"/>
+                  <line x1="650" y1="0" x2="650" y2="75" stroke="#d4af37" stroke-width="2"/>
+                  <rect x="638" y="75" width="24" height="34" rx="8" fill="#fde047" opacity="0.85"/>
+                  <circle cx="650" cy="92" r="28" fill="url(#noorGlow)"/>
+                </g>
+
+                <!-- Ornate Emerald Carpet Floor -->
+                <ellipse cx="400" cy="430" rx="370" ry="78" fill="#063527" stroke="#eab308" stroke-opacity="0.35" stroke-width="2"/>
+
+                <!-- YOUNG QARI TEACHER (Left, ~27 yrs, neat black beard, no grey hair) -->
+                <g id="youngQari" transform="translate(230, 145)">
+                  <!-- Seated White Kurta Body -->
+                  <path d="M-75 215 Q-82 125 -38 112 L38 112 Q82 125 75 215 Z" fill="#f8fafc"/>
+                  <!-- Dark Emerald/Charcoal Waistcoat -->
+                  <path d="M-46 112 L-10 112 L-6 210 L-56 210 Z" fill="url(#waistcoat)"/>
+                  <path d="M46 112 L10 112 L6 210 L56 210 Z" fill="url(#waistcoat)"/>
+                  <!-- Neck & Youthful Face -->
+                  <rect x="-13" y="88" width="26" height="28" rx="10" fill="url(#skinYoung)"/>
+                  <ellipse cx="0" cy="58" rx="34" ry="40" fill="url(#skinYoung)"/>
+                  <!-- Youthful Dark Hair & Neat Black Beard (Zero grey!) -->
+                  <path d="M-34 45 Q-34 10 0 10 Q34 10 34 45 Q24 30 0 30 Q-24 30 -34 45 Z" fill="#18181b"/>
+                  <path d="M-32 62 Q-30 102 0 106 Q30 102 32 62 Q22 80 0 82 Q-22 80 -32 62 Z" fill="#18181b"/>
+                  <!-- White Embroidered Topi / Skullcap -->
+                  <path d="M-32 34 Q-30 4 0 4 Q30 4 32 34 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+                  <path d="M-28 28 Q0 24 28 28" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 3"/>
+                  <!-- Bright Kind Eyes & Warm Smile -->
+                  <circle cx="-12" cy="54" r="3.8" fill="#111827"/>
+                  <circle cx="12" cy="54" r="3.8" fill="#111827"/>
+                  <circle cx="-11" cy="53" r="1.2" fill="#fff"/>
+                  <circle cx="13" cy="53" r="1.2" fill="#fff"/>
+                  <path d="M-16 45 Q-12 42 -7 45" fill="none" stroke="#18181b" stroke-width="2.4" stroke-linecap="round"/>
+                  <path d="M7 45 Q12 42 16 45" fill="none" stroke="#18181b" stroke-width="2.4" stroke-linecap="round"/>
+                  <path d="M-9 72 Q0 78 9 72" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+                  <!-- Guiding Hand -->
+                  <path d="M52 142 Q88 152 108 168" fill="none" stroke="#f8fafc" stroke-width="22" stroke-linecap="round"/>
+                  <circle cx="112" cy="170" r="11" fill="url(#skinYoung)"/>
+                </g>
+
+                <!-- YOUNG STUDENT BOY (Right, ~7 yrs) -->
+                <g id="studentChild" transform="translate(565, 195)">
+                  <!-- Seated White Kurta -->
+                  <path d="M-56 172 Q-60 98 -28 88 L28 88 Q60 98 56 172 Z" fill="#f8fafc"/>
+                  <!-- Neck & Cute Face -->
+                  <rect x="-10" y="68" width="20" height="22" rx="8" fill="url(#skinChild)"/>
+                  <ellipse cx="0" cy="46" rx="28" ry="32" fill="url(#skinChild)"/>
+                  <!-- Dark Hair & White Topi -->
+                  <path d="M-27 36 Q-26 8 0 8 Q26 8 27 36 Z" fill="#1f2937"/>
+                  <path d="M-26 28 Q-24 2 0 2 Q24 2 26 28 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+                  <!-- Expressive Eyes & Happy Smile -->
+                  <circle cx="-10" cy="44" r="3.6" fill="#111827"/>
+                  <circle cx="10" cy="44" r="3.6" fill="#111827"/>
+                  <circle cx="-9" cy="43" r="1.2" fill="#fff"/>
+                  <circle cx="11" cy="43" r="1.2" fill="#fff"/>
+                  <path d="M-7 59 Q0 64 7 59" fill="none" stroke="#b45309" stroke-width="2" stroke-linecap="round"/>
+                  <!-- Child's Hands Reaching Toward Quran -->
+                  <path d="M-38 118 Q-75 130 -98 145" fill="none" stroke="#f8fafc" stroke-width="17" stroke-linecap="round"/>
+                  <circle cx="-102" cy="147" r="9.5" fill="url(#skinChild)"/>
+                </g>
+
+                <!-- CARVED WOODEN REHAL & INTERACTIVE SCROLL-CLOSING QURAN -->
+                <g transform="translate(400, 338)">
+                  <!-- Noor Glow Above Open Quran (Fades gently as closed) -->
+                  <ellipse id="svgNoorAura" cx="0" cy="-35" rx="95" ry="52" fill="url(#noorGlow)"/>
+
+                  <!-- Wooden Rehal Stand -->
+                  <path d="M-64 42 L0 6 L64 42 L52 48 L0 18 L-52 48 Z" fill="url(#woodRehal)"/>
+                  <path d="M-72 -18 L0 12 L72 -18 L64 -26 L0 2 L-64 -26 Z" fill="url(#woodRehal)"/>
+
+                  <!-- Right Half of Quran (Stationary Base) -->
+                  <g id="svgQuranRight">
+                    <path d="M2 -2 L68 -22 L76 -6 L6 14 Z" fill="url(#quranCover)" stroke="#eab308" stroke-width="1.6"/>
+                    <path d="M3 -6 L64 -24 L68 -10 L6 8 Z" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+                  </g>
+
+                  <!-- Left Half of Quran (Folds closed smoothly onto Right Half on Scroll!) -->
+                  <g id="svgQuranLeft">
+                    <path d="M-2 -2 L-68 -22 L-76 -6 L-6 14 Z" fill="url(#quranCover)" stroke="#eab308" stroke-width="1.6"/>
+                    <path d="M-3 -6 L-64 -24 L-68 -10 L-6 8 Z" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+                  </g>
+
+                  <!-- Closed Ornate Green & Gold Mushaf Cover (Appears cleanly as child closes book) -->
+                  <g id="svgQuranClosed" opacity="0">
+                    <path d="M-8 6 L58 -16 L74 -4 L8 18 Z" fill="url(#quranCover)" stroke="#fde047" stroke-width="2"/>
+                    <ellipse cx="33" cy="1" rx="14" ry="7" fill="none" stroke="#fde047" stroke-width="1.4"/>
+                  </g>
+                </g>
+              </svg>
 
               <div class="scene-hud-bar">
                 <div class="book-mini" aria-hidden="true">
@@ -226,6 +357,24 @@
         </div>
 
         <div class="pricing-grid" id="pricingGrid"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         INTERNATIONAL HUBS (Tier 1 & Tier 2 Global Cities)
+         =================================================================== -->
+    <section id="international-hubs">
+      <div class="container">
+        <div class="card hubs-card">
+          <div class="hubs-header">
+            <div>
+              <span class="hubs-kicker">OUTSIDE INDIA • INTERNATIONAL HUBS (TIER 1 &amp; TIER 2)</span>
+              <h2>UAE, Saudi Arabia, UK, USA, Canada, Europe &amp; APAC</h2>
+            </div>
+            <span class="hubs-count-pill">36 Cities</span>
+          </div>
+          <div class="hubs-grid" id="internationalHubsGrid"></div>
+        </div>
       </div>
     </section>
 
