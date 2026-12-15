@@ -1,9 +1,8 @@
 import Link from "next/link";
 import HeroScrollAnimation from "@/components/HeroScrollAnimation";
-import CollapsibleSection from "@/components/CollapsibleSection";
 import PricingToggleGrid from "@/components/PricingToggleGrid";
 import WhatsAppForm from "@/components/WhatsAppForm";
-import { ACADEMY, COURSES, PLANS, CITIES } from "@/data/academyData";
+import { ACADEMY, COURSES, PLANS } from "@/data/academyData";
 
 export const metadata = {
   alternates: {
@@ -12,8 +11,6 @@ export const metadata = {
 };
 
 export default function HomePage() {
-  const indiaCities = CITIES.filter((c) => c.code === "IN");
-  const globalCities = CITIES.filter((c) => c.code !== "IN");
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -66,77 +63,35 @@ export default function HomePage() {
         </div>
       </div>
 
-      {/* MINIMIZED BY DEFAULT: Quran Academy Courses */}
-      <section style={{ padding: "22px 0" }}>
+      {/* All 10 Courses Open Directly on Homepage */}
+      <section id="courses">
         <div className="container">
-          <CollapsibleSection
-            kicker="Quran Academy Courses"
-            title="10 Structured Quran & Islamic Courses"
-            subtitle="Noorani Qaida, Nazra, Hifz-ul-Quran, Tajweed, Islamic Studies, Masnoon Duas, Namaz, Nahw & Sarf"
-            badgeText="View 10 Courses"
-            defaultOpen={false}
-          >
-            <div className="courses-grid">
-              {COURSES.map((c) => (
-                <Link key={c.slug} href={`/courses/${c.slug}`} className="card course-card">
-                  <div>
-                    <div className="course-head">
-                      <div className="course-icon">{c.icon}</div>
-                      <span className="course-tag">{c.num} • {c.startingPrice}</span>
-                    </div>
-                    <h3>{c.title}</h3>
-                    <div className="course-urdu arabic-text">{c.urdu}</div>
-                    <p className="course-brief">{c.tagline}</p>
+          <div className="sec-head">
+            <span className="sec-pill">Our Courses</span>
+            <h2>10 Structured Quran &amp; Islamic Courses</h2>
+            <p>Tap <strong>View Details</strong> on any course to open its dedicated syllabus, duration, and pricing page.</p>
+          </div>
+
+          <div className="courses-grid">
+            {COURSES.map((c) => (
+              <Link key={c.slug} href={`/courses/${c.slug}`} className="card course-card">
+                <div>
+                  <div className="course-head">
+                    <div className="course-icon">{c.icon}</div>
+                    <span className="course-tag">{c.num} • {c.startingPrice}</span>
                   </div>
-                  <span className="course-cta"><span>View Details &amp; Pricing</span><span>→</span></span>
-                </Link>
-              ))}
-            </div>
-            <div style={{ textAlign: "center", marginTop: 20 }}>
-              <Link href="/courses" className="btn-outline">Open Full Courses Page →</Link>
-            </div>
-          </CollapsibleSection>
-        </div>
-      </section>
+                  <h3>{c.title}</h3>
+                  <div className="course-urdu arabic-text">{c.urdu}</div>
+                  <p className="course-brief">{c.tagline}</p>
+                </div>
+                <span className="course-cta"><span>View Details &amp; Pricing</span><span>→</span></span>
+              </Link>
+            ))}
+          </div>
 
-      {/* MINIMIZED BY DEFAULT: Across India + Outside India Cities */}
-      <section style={{ padding: "14px 0 36px" }}>
-        <div className="container" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-          <CollapsibleSection
-            kicker="Across India • Tier 1 & Tier 2"
-            title="Indian Locations (Delhi, Mumbai, Lucknow, Deoband, Muzaffarnagar & 25+ More)"
-            subtitle="1-on-1 live online Quran classes across all Indian states in IST"
-            badgeText="View 30 India Cities"
-            defaultOpen={false}
-          >
-            <div className="hubs-grid">
-              {indiaCities.map((h) => (
-                <Link key={h.slug} href={`/cities/${h.slug}`} className="city-pill">
-                  <span aria-hidden="true">📍</span>
-                  <span>{h.city}</span>
-                  <span className="code">({h.code} • {h.tier})</span>
-                </Link>
-              ))}
-            </div>
-          </CollapsibleSection>
-
-          <CollapsibleSection
-            kicker="Outside India • International Hubs (Tier 1 & Tier 2)"
-            title="UAE, Saudi Arabia, UK, USA, Canada, Europe & APAC"
-            subtitle="Local timezone 1-on-1 classes in Dubai, Riyadh, London, New York, Toronto, Sydney & more"
-            badgeText="View 36 Global Cities"
-            defaultOpen={false}
-          >
-            <div className="hubs-grid">
-              {globalCities.map((h) => (
-                <Link key={h.slug} href={`/cities/${h.slug}`} className="city-pill">
-                  <span aria-hidden="true">📍</span>
-                  <span>{h.city}</span>
-                  <span className="code">({h.code} • {h.tier})</span>
-                </Link>
-              ))}
-            </div>
-          </CollapsibleSection>
+          <div style={{ textAlign: "center", marginTop: 24 }}>
+            <Link href="/courses" className="btn-outline">Explore Dedicated Courses Directory →</Link>
+          </div>
         </div>
       </section>
 
