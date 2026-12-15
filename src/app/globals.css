@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Jamia Islamia Arabia Tajweed-ul-Quran | Lightweight & Clean UI
-   Created by codewith.cloud
+   Jamia Islamia Arabia Tajweed-ul-Quran | Next.js Global Styles
+   Created by codeorbit.cloud (https://www.codeorbit.cloud/)
    ========================================================================== */
 
 :root {
@@ -62,9 +62,7 @@ img {
   margin-inline: auto;
 }
 
-/* ==========================================================================
-   TOP NEWS / ANNOUNCEMENT BAR & CLEAN CIRCULAR HEADER
-   ========================================================================== */
+/* Top Announcement Bar & Fixed Circular Header */
 .top-news-bar {
   position: fixed;
   top: 0;
@@ -184,7 +182,6 @@ main {
   color: var(--gold-light);
 }
 
-/* Mobile Menu Button */
 .mobile-menu-btn {
   display: none;
   padding: 7px 14px;
@@ -197,21 +194,19 @@ main {
   cursor: pointer;
 }
 
-/* ==========================================================================
-   HERO WITH SCROLL-DRIVEN CHILD & TEACHER QURAN ANIMATION
-   ========================================================================== */
+/* Scroll-Driven Hero */
 .hero-scroll-track {
   position: relative;
-  height: 210vh;
+  height: 205vh;
 }
 
 .hero-sticky-stage {
   position: sticky;
-  top: 72px;
-  min-height: calc(100vh - 80px);
+  top: 78px;
+  min-height: calc(100vh - 86px);
   display: flex;
   align-items: center;
-  padding: 28px 0;
+  padding: 20px 0;
 }
 
 .hero-grid {
@@ -239,7 +234,7 @@ main {
 }
 
 .hero-content h1 {
-  font-size: clamp(1.95rem, 3.8vw, 3.25rem);
+  font-size: clamp(1.95rem, 3.8vw, 3.2rem);
   font-weight: 800;
   line-height: 1.12;
   margin-bottom: 12px;
@@ -282,11 +277,6 @@ main {
   font-size: 0.92rem;
   border: none;
   cursor: pointer;
-  transition: transform 0.2s ease;
-}
-
-.btn-gold:hover {
-  transform: translateY(-2px);
 }
 
 .btn-outline {
@@ -302,7 +292,6 @@ main {
   font-weight: 700;
   font-size: 0.9rem;
   cursor: pointer;
-  transition: border-color 0.2s ease;
 }
 
 .btn-outline:hover {
@@ -322,10 +311,6 @@ main {
   font-size: 0.9rem;
   border: none;
   cursor: pointer;
-}
-
-.btn-wa:hover {
-  background: #15803d;
 }
 
 .hero-chips {
@@ -502,21 +487,85 @@ main {
 
 .progress-fill {
   height: 100%;
-  width: 0%;
   background: linear-gradient(90deg, var(--emerald), var(--gold-light));
 }
 
-/* ==========================================================================
-   SECTIONS, CARDS, COURSES, ABOUT, PRICING, CONTACT
-   ========================================================================== */
+/* Collapsible Minimized Section Bar */
+.collapse-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.collapse-trigger {
+  width: 100%;
+  padding: 18px 22px;
+  background: transparent;
+  border: none;
+  color: #fff;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.collapse-trigger:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.collapse-kicker {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--gold-light);
+  text-transform: uppercase;
+  margin-bottom: 3px;
+}
+
+.collapse-title {
+  font-size: clamp(1.1rem, 2.2vw, 1.45rem);
+  font-weight: 800;
+}
+
+.collapse-sub {
+  font-size: 0.84rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.collapse-toggle-pill {
+  padding: 7px 14px;
+  border-radius: var(--pill);
+  background: rgba(234, 179, 8, 0.14);
+  border: 1px solid var(--border-gold);
+  color: var(--gold-light);
+  font-size: 0.8rem;
+  font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.collapse-body {
+  padding: 0 22px 22px;
+  border-top: 1px solid var(--border);
+  padding-top: 18px;
+}
+
+/* Sections & Cards */
 section {
-  padding: 68px 0;
+  padding: 52px 0;
 }
 
 .sec-head {
   text-align: center;
   max-width: 640px;
-  margin: 0 auto 38px;
+  margin: 0 auto 32px;
 }
 
 .sec-pill {
@@ -534,14 +583,14 @@ section {
 }
 
 .sec-head h2 {
-  font-size: clamp(1.65rem, 3vw, 2.35rem);
+  font-size: clamp(1.6rem, 3vw, 2.25rem);
   font-weight: 800;
   margin-bottom: 8px;
 }
 
 .sec-head p {
   color: var(--muted);
-  font-size: 0.95rem;
+  font-size: 0.94rem;
 }
 
 .card {
@@ -549,12 +598,36 @@ section {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 22px;
-  transition: transform 0.2s ease, border-color 0.2s ease;
 }
 
-.card:hover {
-  transform: translateY(-4px);
-  border-color: var(--border-gold);
+.stats-strip {
+  padding: 14px 0 28px;
+}
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  padding: 18px 22px;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border-gold);
+}
+
+.stat-box {
+  text-align: center;
+}
+
+.stat-box strong {
+  display: block;
+  font-size: 1.55rem;
+  font-weight: 900;
+  color: var(--gold-light);
+}
+
+.stat-box span {
+  font-size: 0.8rem;
+  color: var(--muted);
 }
 
 /* Courses Grid */
@@ -569,6 +642,12 @@ section {
   flex-direction: column;
   justify-content: space-between;
   gap: 14px;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.course-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--border-gold);
 }
 
 .course-head {
@@ -622,13 +701,7 @@ section {
   font-weight: 700;
 }
 
-.course-card:hover .course-cta {
-  background: rgba(234, 179, 8, 0.18);
-  border-color: var(--border-gold);
-  color: var(--gold-light);
-}
-
-/* About Us (Teacher + Women Aalimah) */
+/* About, Audience, Pricing */
 .about-grid {
   display: grid;
   grid-template-columns: 0.85fr 1.15fr;
@@ -687,7 +760,41 @@ section {
   font-size: 0.78rem;
 }
 
-/* Pricing Grid */
+.audience-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.audience-card {
+  text-align: center;
+}
+
+.audience-icon {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 1.5rem;
+  background: rgba(234, 179, 8, 0.14);
+  border: 1px solid var(--border-gold);
+}
+
+.aalimah-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 24px 26px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #0d3a2c, #24210b);
+  border: 1px solid var(--border-gold);
+}
+
 .currency-switch {
   display: inline-flex;
   gap: 4px;
@@ -724,7 +831,6 @@ section {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  position: relative;
 }
 
 .plan-card.popular {
@@ -744,7 +850,7 @@ section {
 }
 
 .plan-price {
-  font-size: 2.3rem;
+  font-size: 2.2rem;
   font-weight: 900;
   color: var(--gold-light);
   margin: 12px 0;
@@ -772,46 +878,7 @@ section {
   font-weight: 800;
 }
 
-/* International Hubs (Tier 1 & Tier 2 Global Cities) */
-.hubs-card {
-  padding: 28px;
-}
-
-.hubs-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  margin-bottom: 22px;
-}
-
-.hubs-kicker {
-  display: block;
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  color: var(--gold-light);
-  margin-bottom: 6px;
-}
-
-.hubs-header h2 {
-  font-size: clamp(1.35rem, 2.6vw, 1.95rem);
-  font-weight: 800;
-  line-height: 1.2;
-}
-
-.hubs-count-pill {
-  padding: 7px 16px;
-  border-radius: var(--pill);
-  background: #0f3d2e;
-  border: 1px solid var(--border-gold);
-  color: var(--gold-light);
-  font-size: 0.82rem;
-  font-weight: 800;
-  white-space: nowrap;
-}
-
+/* Cities */
 .hubs-grid {
   display: flex;
   flex-wrap: wrap;
@@ -829,13 +896,11 @@ section {
   font-size: 0.84rem;
   font-weight: 600;
   color: var(--text);
-  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
 }
 
 .city-pill:hover {
   border-color: var(--border-gold);
   background: var(--surface-hover);
-  transform: translateY(-2px);
 }
 
 .city-pill span.code {
@@ -844,7 +909,7 @@ section {
   font-weight: 500;
 }
 
-/* Contact & WhatsApp Form */
+/* Contact & Form */
 .contact-grid {
   display: grid;
   grid-template-columns: 0.9fr 1.1fr;
@@ -900,289 +965,9 @@ section {
   border-color: var(--gold);
 }
 
-/* Stats Strip */
-.stats-strip {
-  padding: 18px 0 36px;
-}
-
-.stats-row {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 14px;
-  padding: 20px 24px;
-  border-radius: 20px;
-  background: var(--surface);
-  border: 1px solid var(--border-gold);
-}
-
-.stat-box {
-  text-align: center;
-}
-
-.stat-box strong {
-  display: block;
-  font-size: 1.65rem;
-  font-weight: 900;
-  color: var(--gold-light);
-}
-
-.stat-box span {
-  font-size: 0.8rem;
-  color: var(--muted);
-}
-
-/* Audience Grid (Boys, Girls, Men, Women) */
-.audience-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-  margin-bottom: 24px;
-}
-
-.audience-card {
-  text-align: center;
-}
-
-.audience-icon {
-  width: 54px;
-  height: 54px;
-  margin: 0 auto 12px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-size: 1.5rem;
-  background: rgba(234, 179, 8, 0.14);
-  border: 1px solid var(--border-gold);
-}
-
-.aalimah-banner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  padding: 26px 28px;
-  border-radius: 22px;
-  background: linear-gradient(135deg, #0d3a2c, #24210b);
-  border: 1px solid var(--border-gold);
-}
-
-/* FAQ List */
-.faq-list {
-  max-width: 820px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.faq-item {
-  padding: 18px 22px;
-}
-
-.faq-item h3 {
-  font-size: 1rem;
-  color: var(--gold-light);
-  margin-bottom: 6px;
-}
-
-.faq-item p {
-  font-size: 0.88rem;
-  color: var(--muted);
-}
-
-/* Tall Multi-Column Footer */
-.site-footer {
-  border-top: 1px solid var(--border-gold);
-  background: #030e0b;
-  padding: 56px 0 84px;
-}
-
-.footer-cta-banner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  padding: 26px 28px;
-  border-radius: 22px;
-  background: linear-gradient(135deg, #0b3327, #061c15);
-  border: 1px solid var(--border-gold);
-  margin-bottom: 44px;
-}
-
-.footer-cta-banner h3 {
-  font-size: 1.35rem;
-  margin-bottom: 4px;
-}
-
-.footer-cta-banner p {
-  font-size: 0.88rem;
-  color: var(--muted);
-}
-
-.footer-cta-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.footer-columns {
-  display: grid;
-  grid-template-columns: 1.25fr 0.85fr 0.95fr 1.15fr;
-  gap: 32px;
-  padding-bottom: 36px;
-  border-bottom: 1px solid var(--border);
-  margin-bottom: 24px;
-}
-
-.footer-col h4 {
-  font-size: 0.96rem;
-  color: var(--gold-light);
-  margin-bottom: 14px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.footer-desc {
-  font-size: 0.86rem;
-  color: var(--muted);
-  margin-bottom: 14px;
-}
-
-.footer-contact-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  font-size: 0.84rem;
-  color: var(--text);
-}
-
-.footer-contact-list a:hover {
-  color: var(--gold-light);
-}
-
-.footer-link-list {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-
-.footer-link {
-  font-size: 0.86rem;
-  color: var(--muted);
-  transition: color 0.2s ease;
-}
-
-.footer-link:hover {
-  color: var(--gold-light);
-}
-
-.footer-cities-wrap {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-}
-
-.footer-city-chip {
-  padding: 5px 10px;
-  border-radius: var(--pill);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  font-size: 0.76rem;
-  color: var(--muted);
-}
-
-.footer-city-chip:hover {
-  border-color: var(--border-gold);
-  color: var(--gold-light);
-}
-
-.footer-bottom {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  font-size: 0.82rem;
-  color: var(--soft);
-}
-
-.codewith-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 16px;
-  border-radius: var(--pill);
-  background: rgba(234, 179, 8, 0.14);
-  border: 1px solid var(--border-gold);
-  font-size: 0.83rem;
-  font-weight: 700;
-}
-
-.codewith-pill strong {
-  color: var(--gold-light);
-}
-
-/* ==========================================================================
-   RIGHT-SIDE FLOATING STACK: CALL -> WHATSAPP -> FREE TRIAL BELOW THEM
-   ========================================================================== */
-.side-float-stack {
-  position: fixed;
-  right: 16px;
-  bottom: 18px;
-  z-index: 990;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 10px;
-}
-
-.side-orb {
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
-  border: 1.5px solid rgba(255, 255, 255, 0.28);
-  transition: transform 0.2s ease;
-}
-
-.side-orb:hover {
-  transform: scale(1.08);
-}
-
-.side-orb.call {
-  background: var(--gold);
-  color: #041510;
-}
-
-.side-orb.wa {
-  background: var(--whatsapp);
-  color: #fff;
-}
-
-.side-trial-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 10px 15px;
-  border-radius: var(--pill);
-  background: linear-gradient(135deg, #fde047, #eab308);
-  color: #041510;
-  font-weight: 800;
-  font-size: 0.78rem;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  white-space: nowrap;
-}
-
-/* ==========================================================================
-   DETAIL PAGE LAYOUT (course.html & plan.html)
-   ========================================================================== */
+/* Detail Pages */
 .detail-hero {
-  padding: 40px 0 28px;
+  padding: 36px 0 24px;
   border-bottom: 1px solid var(--border);
 }
 
@@ -1196,14 +981,14 @@ section {
   border: 1px solid var(--border);
   font-size: 0.82rem;
   font-weight: 700;
-  margin-bottom: 18px;
+  margin-bottom: 14px;
 }
 
 .detail-grid {
   display: grid;
   grid-template-columns: 1.25fr 0.75fr;
   gap: 28px;
-  padding: 36px 0 80px;
+  padding: 32px 0 70px;
   align-items: start;
 }
 
@@ -1233,9 +1018,150 @@ section {
   color: var(--muted);
 }
 
-/* ==========================================================================
-   MOBILE VIEW (<= 820px)
-   ========================================================================== */
+/* Footer with Collapsible Sections + codeorbit.cloud */
+.site-footer {
+  border-top: 1px solid var(--border-gold);
+  background: #030e0b;
+  padding: 44px 0 84px;
+}
+
+.footer-cta-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 22px 24px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #0b3327, #061c15);
+  border: 1px solid var(--border-gold);
+  margin-bottom: 28px;
+}
+
+.footer-accordions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin: 22px 0 26px;
+}
+
+.footer-acc-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  align-self: start;
+}
+
+.footer-acc-btn {
+  width: 100%;
+  padding: 14px 16px;
+  background: transparent;
+  border: none;
+  color: var(--gold-light);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+}
+
+.footer-acc-body {
+  padding: 0 16px 16px;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.footer-link {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.footer-link:hover {
+  color: var(--gold-light);
+}
+
+.footer-bottom {
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  font-size: 0.82rem;
+  color: var(--soft);
+}
+
+.codewith-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: var(--pill);
+  background: rgba(234, 179, 8, 0.14);
+  border: 1px solid var(--border-gold);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.codewith-pill strong {
+  color: var(--gold-light);
+}
+
+/* Right-Side Floating Stack */
+.side-float-stack {
+  position: fixed;
+  right: 16px;
+  bottom: 18px;
+  z-index: 990;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.side-orb {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+}
+
+.side-orb.call {
+  background: var(--gold);
+  color: #041510;
+}
+
+.side-orb.wa {
+  background: var(--whatsapp);
+  color: #fff;
+}
+
+.side-trial-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 15px;
+  border-radius: var(--pill);
+  background: linear-gradient(135deg, #fde047, #eab308);
+  color: #041510;
+  font-weight: 800;
+  font-size: 0.78rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  white-space: nowrap;
+}
+
 @media (max-width: 820px) {
   .top-nav {
     display: none;
@@ -1261,7 +1187,7 @@ section {
     height: 175vh;
   }
   .hero-sticky-stage {
-    top: 66px;
+    top: 76px;
     min-height: auto;
     padding: 14px 0 24px;
   }
@@ -1272,7 +1198,7 @@ section {
   .detail-grid,
   .about-points,
   .form-grid,
-  .footer-columns {
+  .footer-accordions {
     grid-template-columns: 1fr;
   }
   .stats-row,
@@ -1318,6 +1244,6 @@ section {
     font-size: 0.74rem;
   }
   section {
-    padding: 46px 0;
+    padding: 36px 0;
   }
 }

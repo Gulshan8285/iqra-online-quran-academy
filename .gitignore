@@ -1,3 +1,5 @@
 .vercel
-.DS_Store
+.next
 node_modules
+.DS_Store
+out

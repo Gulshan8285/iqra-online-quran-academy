@@ -1,0 +1,67 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { ACADEMY } from "@/data/academyData";
+
+export default function SiteHeader() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const pathname = usePathname();
+
+  const isActive = (prefix) => {
+    if (prefix === "/") return pathname === "/";
+    return pathname.startsWith(prefix);
+  };
+
+  return (
+    <>
+      <div className="top-news-bar">
+        📢 Admissions Open Worldwide • Free 3-Day Live Trial Classes on Zoom &amp; Google Meet • Qualified Female Aalimahs Available
+      </div>
+      <header className="site-header">
+        <div className="header-capsule">
+          <Link href="/" className="brand-pill" onClick={() => setMenuOpen(false)}>
+            <div className="brand-logo">
+              <img src="/assets/logo.jpg" alt={`${ACADEMY.name} Logo`} />
+            </div>
+            <div className="brand-titles">
+              <span className="brand-name">{ACADEMY.shortName}</span>
+              <span className="brand-sub">{ACADEMY.academyName}</span>
+            </div>
+          </Link>
+
+          <button
+            type="button"
+            className="mobile-menu-btn"
+            aria-label="Open Menu"
+            onClick={() => setMenuOpen((v) => !v)}
+          >
+            {menuOpen ? "✕ Close" : "☰ Menu"}
+          </button>
+
+          <nav className={`top-nav ${menuOpen ? "open" : ""}`} aria-label="Main Navigation">
+            <Link href="/" className={`nav-pill ${isActive("/") ? "active" : ""}`} onClick={() => setMenuOpen(false)}>
+              Home
+            </Link>
+            <Link href="/courses" className={`nav-pill ${isActive("/courses") ? "active" : ""}`} onClick={() => setMenuOpen(false)}>
+              Courses
+            </Link>
+            <Link href="/about" className={`nav-pill ${isActive("/about") ? "active" : ""}`} onClick={() => setMenuOpen(false)}>
+              About Us
+            </Link>
+            <Link href="/pricing" className={`nav-pill ${isActive("/pricing") || isActive("/plans") ? "active" : ""}`} onClick={() => setMenuOpen(false)}>
+              Pricing
+            </Link>
+            <Link href="/cities" className={`nav-pill ${isActive("/cities") ? "active" : ""}`} onClick={() => setMenuOpen(false)}>
+              Global Cities
+            </Link>
+            <Link href="/contact" className={`nav-pill ${isActive("/contact") ? "active" : ""}`} onClick={() => setMenuOpen(false)}>
+              Contact Us
+            </Link>
+          </nav>
+        </div>
+      </header>
+    </>
+  );
+}
