@@ -44,7 +44,7 @@ export default async function CourseDetailPage({ params }) {
         <div>
           <div className="card" style={{ marginBottom: 20 }}>
             <div className="course-detail-banner">
-              <img src={`/assets/courses/${course.slug}.svg`} alt={course.title} />
+              <img src={`/assets/courses/${course.slug}.jpg`} alt={course.title} />
             </div>
             <h2 style={{ fontSize: "1.3rem", marginBottom: 10 }}>About This Course</h2>
             <p style={{ color: "var(--muted)", fontSize: "0.95rem", marginBottom: 18 }}>{course.overview}</p>

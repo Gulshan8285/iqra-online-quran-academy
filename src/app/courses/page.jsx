@@ -30,7 +30,7 @@ export default function CoursesPage() {
               <Link key={c.slug} href={`/courses/${c.slug}`} className="card course-card">
                 <div>
                   <div className="course-thumb">
-                    <img src={`/assets/courses/${c.slug}.svg`} alt={c.title} />
+                    <img src={`/assets/courses/${c.slug}.jpg`} alt={c.title} />
                   </div>
                   <div className="course-head">
                     <span className="course-tag">{c.num} • From {c.startingPrice}</span>
