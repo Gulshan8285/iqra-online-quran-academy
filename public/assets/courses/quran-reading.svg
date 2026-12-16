@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#065f46"/>
+      <stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="200" fill="url(#g)"/>
+  <circle cx="44" cy="36" r="60" fill="#fcd34d" fill-opacity="0.08"/>
+  <circle cx="360" cy="170" r="70" fill="#fcd34d" fill-opacity="0.08"/>
+  
+    <path d="M95 145 L200 162 L305 145 L292 54 L200 72 L108 54 Z" fill="#064e3b" stroke="#fde047" stroke-width="2.5"/>
+    <path d="M108 58 L198 76 L198 156 L102 140 Z" fill="#fef3c7"/>
+    <path d="M292 58 L202 76 L202 156 L298 140 Z" fill="#fef9c3"/>
+    <line x1="120" y1="88" x2="184" y2="96" stroke="#92400e" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="120" y1="108" x2="184" y2="116" stroke="#92400e" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="216" y1="96" x2="280" y2="88" stroke="#92400e" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="216" y1="116" x2="280" y2="108" stroke="#92400e" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="200" cy="40" r="14" fill="#fde047" opacity="0.25"/>
+  
+  <rect x="14" y="14" width="76" height="26" rx="13" fill="#03110d" fill-opacity="0.72" stroke="#fcd34d" stroke-opacity="0.5"/>
+  <text x="52" y="32" text-anchor="middle" fill="#fcd34d" font-size="14" font-family="serif">ناظرہ</text>
+</svg>

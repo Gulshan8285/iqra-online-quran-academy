@@ -17,7 +17,9 @@ export default function SiteHeader() {
   return (
     <>
       <div className="top-news-bar">
-        📢 Admissions Open Worldwide • Free 3-Day Live Trial Classes on Zoom &amp; Google Meet • Qualified Female Aalimahs Available
+        <span className="premier-inline-badge">★ Premier International Online Quran Education</span>
+        <span className="news-sep">•</span>
+        <span>Admissions Open Worldwide • Free 3-Day Live Trial • Female Aalimahs Available</span>
       </div>
       <header className="site-header">
         <div className="header-capsule">

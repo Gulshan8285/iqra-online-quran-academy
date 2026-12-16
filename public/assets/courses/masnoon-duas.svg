@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#064e3b"/>
+      <stop offset="100%" stop-color="#042f2e"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="200" fill="url(#g)"/>
+  <circle cx="44" cy="36" r="60" fill="#fde047" fill-opacity="0.08"/>
+  <circle cx="360" cy="170" r="70" fill="#fde047" fill-opacity="0.08"/>
+  
+    <path d="M168 148 Q144 106 156 68 Q166 56 176 72 L192 128 Z" fill="#fde047" fill-opacity="0.88"/>
+    <path d="M232 148 Q256 106 244 68 Q234 56 224 72 L208 128 Z" fill="#fde047" fill-opacity="0.88"/>
+    <circle cx="200" cy="52" r="22" fill="#34d399" fill-opacity="0.22" stroke="#34d399" stroke-width="1.5"/>
+    <text x="200" y="58" text-anchor="middle" fill="#fde047" font-size="18" font-family="serif">رَبِّ</text>
+    <text x="200" y="174" text-anchor="middle" fill="#a7f3d0" font-size="13" font-weight="bold">40+ DAILY SUNNAH DUAS</text>
+  
+  <rect x="14" y="14" width="76" height="26" rx="13" fill="#03110d" fill-opacity="0.72" stroke="#fde047" stroke-opacity="0.5"/>
+  <text x="52" y="32" text-anchor="middle" fill="#fde047" font-size="14" font-family="serif">دعائیں</text>
+</svg>

@@ -12,6 +12,57 @@ export const ACADEMY = {
   creditUrl: "https://www.codeorbit.cloud/"
 };
 
+export const REVIEWS = [
+  {
+    name: "Imran Siddiqui",
+    city: "Delhi NCR, India",
+    course: "Noorani Qaida & Nazra",
+    quote: "Alhamdulillah, my 6-year-old son completed Noorani Qaida in just 4 months with Maulana Usman Qasmi's team. His Makharij is crystal clear now."
+  },
+  {
+    name: "Fatima Begum",
+    city: "Dubai, UAE",
+    course: "Female Aalimah Classes",
+    quote: "Having a qualified Female Aalimah made me and my daughter completely comfortable. Timings match Dubai GST perfectly and monthly reports are great."
+  },
+  {
+    name: "Tariq Mahmood",
+    city: "London, UK",
+    course: "Quran with Tajweed",
+    quote: "Very disciplined 1-on-1 Zoom classes. My kids look forward to their daily Sabaq and also learned 40+ Masnoon Duas and full Namaz."
+  },
+  {
+    name: "Ayesha Khan",
+    city: "Mumbai, India",
+    course: "Hifz-ul-Quran",
+    quote: "Best online Quran academy! Daily Sabaq, Sabqi, and Manzil tracking helped my son memorize 4 Paras from home without missing school."
+  },
+  {
+    name: "Zaid Ansari",
+    city: "New York, USA",
+    course: "Quran Reading (Nazra)",
+    quote: "Even with US Eastern time, the teacher is always punctual. Very affordable fee compared to local academies and genuine Deoband-trained scholars."
+  },
+  {
+    name: "Sana Parveen",
+    city: "Lucknow, India",
+    course: "Complete Namaz & Duas",
+    quote: "My younger daughter corrected her Wudu, Salah postures, and daily Duas within 2 months. Highly recommended for every Muslim parent."
+  },
+  {
+    name: "Faisal Al-Qahtani",
+    city: "Riyadh, Saudi Arabia",
+    course: "Ilm-un-Nahw & Sarf",
+    quote: "Learning classical Arabic Grammar directly from Maulana Muhammad Usman Qasmi has completely transformed how I understand Quranic verses."
+  },
+  {
+    name: "Nadia Rehman",
+    city: "Toronto, Canada",
+    course: "Quran with Tajweed",
+    quote: "Started with the 3-day free trial and enrolled both of my children the same week. Patient teachers and very responsive WhatsApp support."
+  }
+];
+
 export const COURSES = [
   {
     slug: "noorani-qaida",

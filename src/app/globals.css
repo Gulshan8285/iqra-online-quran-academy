@@ -72,13 +72,29 @@ img {
   background: #07291f;
   border-bottom: 1px solid var(--border-gold);
   color: var(--gold-light);
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 600;
-  text-align: center;
-  padding: 6px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 5px 14px;
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
+}
+
+.premier-inline-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 11px;
+  border-radius: var(--pill);
+  background: rgba(234, 179, 8, 0.16);
+  border: 1px solid var(--border-gold);
+  color: #fde047;
+  font-weight: 700;
+  font-size: 0.74rem;
+  flex-shrink: 0;
 }
 
 .site-header {
@@ -641,8 +657,41 @@ section {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 14px;
+  gap: 12px;
+  padding: 14px;
   transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.course-thumb {
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border-gold);
+  margin-bottom: 10px;
+  background: #03110d;
+}
+
+.course-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.course-detail-banner {
+  width: 100%;
+  max-width: 560px;
+  aspect-ratio: 2 / 1;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--border-gold);
+  margin-bottom: 18px;
+}
+
+.course-detail-banner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .course-card:hover {
@@ -1018,6 +1067,88 @@ section {
   color: var(--muted);
 }
 
+/* Right-to-Left Auto-Scrolling Reviews Marquee */
+.reviews-marquee-wrap {
+  width: 100%;
+  overflow: hidden;
+  padding: 8px 0 14px;
+  mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+}
+
+.reviews-track {
+  display: flex;
+  gap: 18px;
+  width: max-content;
+  animation: scrollRightToLeft 42s linear infinite;
+}
+
+.reviews-marquee-wrap:hover .reviews-track {
+  animation-play-state: paused;
+}
+
+@keyframes scrollRightToLeft {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.review-card {
+  width: 340px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px;
+  border-color: var(--border-gold);
+}
+
+.review-stars {
+  color: var(--gold-light);
+  font-size: 1rem;
+  letter-spacing: 2px;
+}
+
+.review-quote {
+  font-size: 0.89rem;
+  color: var(--text);
+  line-height: 1.55;
+}
+
+.review-footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.review-name {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--gold-light);
+}
+
+.review-city {
+  font-size: 0.76rem;
+  color: var(--soft);
+}
+
+.review-course-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: var(--pill);
+  background: rgba(16, 185, 129, 0.16);
+  color: #34d399;
+  white-space: nowrap;
+}
+
 /* Footer with Collapsible Sections + codeorbit.cloud */
 .site-footer {
   border-top: 1px solid var(--border-gold);
@@ -1226,6 +1357,14 @@ section {
   }
   .brand-sub {
     font-size: 0.6rem;
+  }
+  .news-sep,
+  .top-news-bar > span:last-child {
+    display: none;
+  }
+  .review-card {
+    width: 285px;
+    padding: 16px;
   }
   .input {
     font-size: 16px;

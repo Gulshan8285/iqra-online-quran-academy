@@ -29,8 +29,10 @@ export default function CoursesPage() {
             {COURSES.map((c) => (
               <Link key={c.slug} href={`/courses/${c.slug}`} className="card course-card">
                 <div>
+                  <div className="course-thumb">
+                    <img src={`/assets/courses/${c.slug}.svg`} alt={c.title} />
+                  </div>
                   <div className="course-head">
-                    <div className="course-icon">{c.icon}</div>
                     <span className="course-tag">{c.num} • From {c.startingPrice}</span>
                   </div>
                   <h3>{c.title}</h3>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import HeroScrollAnimation from "@/components/HeroScrollAnimation";
 import PricingToggleGrid from "@/components/PricingToggleGrid";
 import WhatsAppForm from "@/components/WhatsAppForm";
+import ReviewsMarquee from "@/components/ReviewsMarquee";
 import { ACADEMY, COURSES, PLANS } from "@/data/academyData";
 
 export const metadata = {
@@ -76,8 +77,10 @@ export default function HomePage() {
             {COURSES.map((c) => (
               <Link key={c.slug} href={`/courses/${c.slug}`} className="card course-card">
                 <div>
+                  <div className="course-thumb">
+                    <img src={`/assets/courses/${c.slug}.svg`} alt={c.title} />
+                  </div>
                   <div className="course-head">
-                    <div className="course-icon">{c.icon}</div>
                     <span className="course-tag">{c.num} • {c.startingPrice}</span>
                   </div>
                   <h3>{c.title}</h3>
@@ -168,6 +171,9 @@ export default function HomePage() {
           <WhatsAppForm />
         </div>
       </section>
+
+      {/* Right-to-Left Auto-Scrolling Parent & Student Reviews Directly Below Contact Form */}
+      <ReviewsMarquee />
     </main>
   );
 }
