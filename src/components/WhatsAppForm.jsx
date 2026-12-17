@@ -3,10 +3,16 @@
 import { useState } from "react";
 import { ACADEMY, COURSES } from "@/data/academyData";
 
-export default function WhatsAppForm({ defaultCourse = COURSES[0].title, defaultCity = "", title = "Book Free 3-Day Trial" }) {
+export default function WhatsAppForm({
+  defaultCourse,
+  defaultCity = "",
+  title = "Book Free 3-Day Trial",
+  academy = ACADEMY,
+  courses = COURSES
+}) {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
-  const [course, setCourse] = useState(defaultCourse);
+  const [course, setCourse] = useState(defaultCourse || courses[0]?.title || "Noorani Qaida");
   const [tutor, setTutor] = useState("Boy (Male Qari)");
   const [city, setCity] = useState(defaultCity);
 
@@ -14,7 +20,7 @@ export default function WhatsAppForm({ defaultCourse = COURSES[0].title, default
     e.preventDefault();
     const msg = [
       "السلام علیکم ورحمتہ اللہ وبرکاتہ",
-      `*Free 3-Day Trial Inquiry (${ACADEMY.academyName})*`,
+      `*Free 3-Day Trial Inquiry (${academy.academyName})*`,
       `👤 Name: ${name.trim()}`,
       `📱 Phone/WhatsApp: ${phone.trim()}`,
       `📖 Course: ${course}`,
@@ -22,14 +28,14 @@ export default function WhatsAppForm({ defaultCourse = COURSES[0].title, default
       `🌍 City/Country: ${city.trim()}`,
       "Please schedule my Free 3-Day Trial."
     ].join("\n");
-    window.open(`https://wa.me/${ACADEMY.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+    window.open(`https://wa.me/${academy.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
   };
 
   return (
     <div className="card">
       <h3 style={{ fontSize: "1.3rem", marginBottom: 4 }}>{title}</h3>
       <p style={{ fontSize: "0.85rem", color: "var(--muted)", marginBottom: 16 }}>
-        Submits straight to {ACADEMY.founder}&apos;s WhatsApp ({ACADEMY.phoneDisplay}).
+        Submits straight to {academy.founder}&apos;s WhatsApp ({academy.phoneDisplay}).
       </p>
       <form onSubmit={handleSubmit} className="form-grid">
         <div className="form-group">
@@ -43,7 +49,7 @@ export default function WhatsAppForm({ defaultCourse = COURSES[0].title, default
         <div className="form-group">
           <label htmlFor="wf-course">Course *</label>
           <select id="wf-course" className="input" value={course} onChange={(e) => setCourse(e.target.value)}>
-            {COURSES.map((c) => (
+            {courses.map((c) => (
               <option key={c.slug} value={c.title}>{c.title}</option>
             ))}
           </select>

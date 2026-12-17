@@ -5,9 +5,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ACADEMY } from "@/data/academyData";
 
-export default function SiteHeader() {
+export default function SiteHeader({ academy = ACADEMY }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
+
+  if (pathname.startsWith("/admin")) return null;
 
   const isActive = (prefix) => {
     if (prefix === "/") return pathname === "/";
@@ -19,17 +21,17 @@ export default function SiteHeader() {
       <div className="top-news-bar">
         <span className="premier-inline-badge">★ Premier International Online Quran Education</span>
         <span className="news-sep">•</span>
-        <span>Admissions Open Worldwide • Free 3-Day Live Trial • Female Aalimahs Available</span>
+        <span>{academy.announcement || "Admissions Open Worldwide • Free 3-Day Live Trial • Female Aalimahs Available"}</span>
       </div>
       <header className="site-header">
         <div className="header-capsule">
           <Link href="/" className="brand-pill" onClick={() => setMenuOpen(false)}>
             <div className="brand-logo">
-              <img src="/assets/logo.jpg" alt={`${ACADEMY.name} Logo`} />
+              <img src="/assets/logo.jpg" alt={`${academy.name} Logo`} />
             </div>
             <div className="brand-titles">
-              <span className="brand-name">{ACADEMY.shortName}</span>
-              <span className="brand-sub">{ACADEMY.academyName}</span>
+              <span className="brand-name">{academy.shortName}</span>
+              <span className="brand-sub">{academy.academyName}</span>
             </div>
           </Link>
 

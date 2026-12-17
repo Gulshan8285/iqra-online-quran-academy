@@ -1,8 +1,7 @@
 import { REVIEWS } from "@/data/academyData";
 
-export default function ReviewsMarquee() {
-  // Duplicate array for seamless infinite right-to-left scroll loop
-  const trackItems = [...REVIEWS, ...REVIEWS];
+export default function ReviewsMarquee({ reviews = REVIEWS }) {
+  const trackItems = [...reviews, ...reviews];
 
   return (
     <section id="reviews" style={{ overflow: "hidden", paddingBottom: 60 }}>

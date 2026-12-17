@@ -1,14 +1,18 @@
 import Link from "next/link";
 import PricingToggleGrid from "@/components/PricingToggleGrid";
-import { PLANS } from "@/data/academyData";
+import { getLiveCmsData } from "@/lib/cmsStore";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Monthly Fee Plans (₹1,499 & ₹1,800)",
-  description: "Transparent monthly Quran tuition plans starting at ₹1,499/mo and ₹1,800/mo with Free 3-Day Trial Classes, Female Aalimahs, and Certificates.",
+  title: "Monthly Fee Plans",
+  description: "Transparent monthly Quran tuition plans with Free 3-Day Trial Classes, Female Aalimahs, and Certificates.",
   alternates: { canonical: "/pricing" }
 };
 
-export default function PricingPage() {
+export default async function PricingPage() {
+  const { plans } = await getLiveCmsData();
+
   return (
     <main>
       <section className="detail-hero">
@@ -26,7 +30,7 @@ export default function PricingPage() {
 
       <section>
         <div className="container">
-          <PricingToggleGrid items={PLANS} mode="plans" />
+          <PricingToggleGrid items={plans} mode="plans" />
         </div>
       </section>
     </main>

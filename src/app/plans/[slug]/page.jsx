@@ -1,15 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { PLANS } from "@/data/academyData";
+import { getLiveCmsData } from "@/lib/cmsStore";
 import WhatsAppForm from "@/components/WhatsAppForm";
 
-export function generateStaticParams() {
-  return PLANS.map((p) => ({ slug: p.slug }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const plan = PLANS.find((p) => p.slug === slug);
+  const { plans } = await getLiveCmsData();
+  const plan = plans.find((p) => p.slug === slug);
   if (!plan) return { title: "Plan Details" };
   return {
     title: `${plan.name} (${plan.inr}/mo)`,
@@ -20,7 +19,8 @@ export async function generateMetadata({ params }) {
 
 export default async function PlanDetailPage({ params }) {
   const { slug } = await params;
-  const plan = PLANS.find((p) => p.slug === slug);
+  const { academy, courses, plans } = await getLiveCmsData();
+  const plan = plans.find((p) => p.slug === slug);
   if (!plan) notFound();
 
   return (
@@ -42,7 +42,7 @@ export default async function PlanDetailPage({ params }) {
           <div className="card" style={{ marginBottom: 20 }}>
             <h2 style={{ fontSize: "1.3rem", marginBottom: 10 }}>What We Teach in This Plan</h2>
             <div className="syllabus-list">
-              {plan.includedCourses.map((c, idx) => (
+              {(plan.includedCourses || []).map((c, idx) => (
                 <div key={c} className="syllabus-item">
                   <strong>Subject {idx + 1}: {c}</strong>
                   <span>Included in your 1-on-1 monthly plan with live revision and progress tracking.</span>
@@ -54,13 +54,18 @@ export default async function PlanDetailPage({ params }) {
           <div className="card">
             <h2 style={{ fontSize: "1.25rem", marginBottom: 12 }}>Plan Benefits &amp; Facilities</h2>
             <ul className="plan-list" style={{ marginBottom: 0 }}>
-              {plan.highlights.map((h) => <li key={h}>{h}</li>)}
+              {(plan.highlights || []).map((h) => <li key={h}>{h}</li>)}
             </ul>
           </div>
         </div>
 
         <aside style={{ position: "sticky", top: 108 }}>
-          <WhatsAppForm defaultCourse={plan.includedCourses[0]} title={`Enroll in ${plan.name}`} />
+          <WhatsAppForm
+            defaultCourse={plan.includedCourses?.[0]}
+            title={`Enroll in ${plan.name}`}
+            academy={academy}
+            courses={courses}
+          />
         </aside>
       </div>
     </main>

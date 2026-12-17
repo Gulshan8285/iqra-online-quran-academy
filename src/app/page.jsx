@@ -3,7 +3,9 @@ import HeroScrollAnimation from "@/components/HeroScrollAnimation";
 import PricingToggleGrid from "@/components/PricingToggleGrid";
 import WhatsAppForm from "@/components/WhatsAppForm";
 import ReviewsMarquee from "@/components/ReviewsMarquee";
-import { ACADEMY, COURSES, PLANS } from "@/data/academyData";
+import { getLiveCmsData } from "@/lib/cmsStore";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   alternates: {
@@ -11,29 +13,31 @@ export const metadata = {
   }
 };
 
-export default function HomePage() {
+export default async function HomePage() {
+  const cms = await getLiveCmsData();
+  const { academy, about, courses, plans, reviews } = cms;
 
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "WebSite",
-        url: `${ACADEMY.siteUrl}/`,
-        name: ACADEMY.name,
-        alternateName: [ACADEMY.shortName, ACADEMY.academyName]
+        url: `${academy.siteUrl}/`,
+        name: academy.name,
+        alternateName: [academy.shortName, academy.academyName]
       },
       {
         "@type": "EducationalOrganization",
-        name: `${ACADEMY.name} (${ACADEMY.academyName})`,
-        url: `${ACADEMY.siteUrl}/`,
-        logo: `${ACADEMY.siteUrl}/assets/logo.jpg`,
+        name: `${academy.name} (${academy.academyName})`,
+        url: `${academy.siteUrl}/`,
+        logo: `${academy.siteUrl}/assets/logo.jpg`,
         founder: {
           "@type": "Person",
-          name: ACADEMY.founder,
+          name: about.founderName || academy.founder,
           jobTitle: "Hafiz, Qari, Mufti & Mudarris"
         },
-        telephone: `+${ACADEMY.whatsapp}`,
-        email: ACADEMY.email,
+        telephone: `+${academy.whatsapp}`,
+        email: academy.email,
         address: {
           "@type": "PostalAddress",
           streetAddress: "Vill. Nairana, Mohl. Noorpuri, Eidgah Wala Rasta",
@@ -52,11 +56,10 @@ export default function HomePage() {
 
       <HeroScrollAnimation />
 
-      {/* Trust Stats Strip */}
       <div className="stats-strip">
         <div className="container">
           <div className="stats-row">
-            <div className="stat-box"><strong>10+</strong><span>Structured Courses</span></div>
+            <div className="stat-box"><strong>{courses.length}+</strong><span>Structured Courses</span></div>
             <div className="stat-box"><strong>66+</strong><span>India &amp; Global Cities</span></div>
             <div className="stat-box"><strong>1-on-1</strong><span>Zoom &amp; Google Meet</span></div>
             <div className="stat-box"><strong>3 Days</strong><span>100% Free Trial</span></div>
@@ -64,21 +67,21 @@ export default function HomePage() {
         </div>
       </div>
 
-      {/* All 10 Courses Open Directly on Homepage */}
+      {/* All Courses Open Directly on Homepage */}
       <section id="courses">
         <div className="container">
           <div className="sec-head">
             <span className="sec-pill">Our Courses</span>
-            <h2>10 Structured Quran &amp; Islamic Courses</h2>
+            <h2>{courses.length} Structured Quran &amp; Islamic Courses</h2>
             <p>Tap <strong>View Details</strong> on any course to open its dedicated syllabus, duration, and pricing page.</p>
           </div>
 
           <div className="courses-grid">
-            {COURSES.map((c) => (
+            {courses.map((c) => (
               <Link key={c.slug} href={`/courses/${c.slug}`} className="card course-card">
                 <div>
                   <div className="course-thumb">
-                    <img src={`/assets/courses/${c.slug}.jpg`} alt={c.title} />
+                    <img src={c.image || `/assets/courses/${c.slug}.jpg`} alt={c.title} />
                   </div>
                   <div className="course-head">
                     <span className="course-tag">{c.num} • {c.startingPrice}</span>
@@ -102,18 +105,18 @@ export default function HomePage() {
       <section style={{ background: "rgba(255,255,255,0.015)" }}>
         <div className="container about-grid">
           <div className="card teacher-box">
-            <img src="/assets/maulana-usman-qasmi.jpg" alt={ACADEMY.founder} />
-            <strong>{ACADEMY.founder}</strong>
-            <span>Hafiz • Qari • Mufti • Mudarris</span>
+            <img src="/assets/maulana-usman-qasmi.jpg" alt={about.founderName || academy.founder} />
+            <strong>{about.founderName || academy.founder}</strong>
+            <span>{about.founderTitle}</span>
           </div>
 
           <div>
             <span className="sec-pill">About Us</span>
             <h2 style={{ fontSize: "clamp(1.6rem,3vw,2.2rem)", marginBottom: 10 }}>
-              Authentic Tajweed &amp; Qualified Female Aalimahs
+              {about.heading}
             </h2>
             <p style={{ color: "var(--muted)", fontSize: "0.95rem" }}>
-              Founded by <strong>{ACADEMY.founder}</strong>, {ACADEMY.name} delivers 1-on-1 Quran education for boys, girls, men, and women worldwide.
+              {about.summary}
             </p>
             <div className="about-points">
               <div className="about-point"><strong>🧕 Female Aalimahs</strong><span>Private classes for sisters &amp; girls</span></div>
@@ -137,7 +140,7 @@ export default function HomePage() {
             <h2>Simple, Affordable Plans</h2>
             <p>Click any plan to see every subject taught in it. Start with 3 Free Trial Classes.</p>
           </div>
-          <PricingToggleGrid items={PLANS} mode="plans" />
+          <PricingToggleGrid items={plans} mode="plans" />
         </div>
       </section>
 
@@ -150,30 +153,30 @@ export default function HomePage() {
             <p style={{ color: "var(--muted)", fontSize: "0.9rem", marginBottom: 16 }}>
               Call or message anytime for timings, female teachers, or sibling discounts.
             </p>
-            <a href={`tel:+${ACADEMY.whatsapp}`} className="contact-row">
+            <a href={`tel:+${academy.whatsapp}`} className="contact-row">
               <span style={{ fontSize: "1.4rem" }}>📞</span>
-              <div><strong style={{ display: "block" }}>Call Helpline</strong><span style={{ color: "var(--gold-light)", fontWeight: 700 }}>{ACADEMY.phoneDisplay}</span></div>
+              <div><strong style={{ display: "block" }}>Call Helpline</strong><span style={{ color: "var(--gold-light)", fontWeight: 700 }}>{academy.phoneDisplay}</span></div>
             </a>
-            <a href={`https://wa.me/${ACADEMY.whatsapp}`} target="_blank" rel="noopener noreferrer" className="contact-row">
+            <a href={`https://wa.me/${academy.whatsapp}`} target="_blank" rel="noopener noreferrer" className="contact-row">
               <span style={{ fontSize: "1.4rem" }}>💬</span>
-              <div><strong style={{ display: "block" }}>WhatsApp Chat</strong><span style={{ color: "#4ade80", fontWeight: 700 }}>{ACADEMY.phoneDisplay}</span></div>
+              <div><strong style={{ display: "block" }}>WhatsApp Chat</strong><span style={{ color: "#4ade80", fontWeight: 700 }}>{academy.phoneDisplay}</span></div>
             </a>
-            <a href={`mailto:${ACADEMY.email}`} className="contact-row">
+            <a href={`mailto:${academy.email}`} className="contact-row">
               <span style={{ fontSize: "1.4rem" }}>✉️</span>
-              <div><strong style={{ display: "block" }}>Email</strong><span style={{ color: "var(--muted)", fontSize: "0.86rem" }}>{ACADEMY.email}</span></div>
+              <div><strong style={{ display: "block" }}>Email</strong><span style={{ color: "var(--muted)", fontSize: "0.86rem" }}>{academy.email}</span></div>
             </a>
             <div className="contact-row" style={{ marginBottom: 0 }}>
               <span style={{ fontSize: "1.3rem" }}>📍</span>
-              <span style={{ fontSize: "0.84rem", color: "var(--muted)" }}>{ACADEMY.address}</span>
+              <span style={{ fontSize: "0.84rem", color: "var(--muted)" }}>{academy.address}</span>
             </div>
           </div>
 
-          <WhatsAppForm />
+          <WhatsAppForm academy={academy} courses={courses} />
         </div>
       </section>
 
       {/* Right-to-Left Auto-Scrolling Parent & Student Reviews Directly Below Contact Form */}
-      <ReviewsMarquee />
+      <ReviewsMarquee reviews={reviews} />
     </main>
   );
 }

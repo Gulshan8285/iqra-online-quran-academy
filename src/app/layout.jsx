@@ -3,6 +3,9 @@ import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import SideFloatStack from "@/components/SideFloatStack";
 import { ACADEMY } from "@/data/academyData";
+import { getLiveCmsData } from "@/lib/cmsStore";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   metadataBase: new URL(ACADEMY.siteUrl),
@@ -12,17 +15,6 @@ export const metadata = {
   },
   description:
     "Learn Quran Online with Tajweed from Anywhere in the World at Jamia Islamia Arabia Tajweed-ul-Quran (Iqra Online Quran Academy) led by Maulana Muhammad Usman Qasmi. 1-on-1 classes for kids, men & women (Female Aalimahs available). Book Free 3-Day Trial! Call/WhatsApp +91 9917635757.",
-  keywords: [
-    "Jamia Islamia Arabia Tajweed-ul-Quran",
-    "Jamia Islamia Tajweed-ul-Quran",
-    "Iqra Online Quran Academy",
-    "Maulana Muhammad Usman Qasmi",
-    "Learn Quran Online with Tajweed",
-    "Online Quran Classes India",
-    "Female Quran Teacher Aalimah",
-    "Noorani Qaida Online",
-    "Hifz-ul-Quran Online"
-  ],
   robots: {
     index: true,
     follow: true,
@@ -47,7 +39,9 @@ export const metadata = {
   }
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  const cms = await getLiveCmsData();
+
   return (
     <html lang="en">
       <head>
@@ -59,10 +53,10 @@ export default function RootLayout({ children }) {
         />
       </head>
       <body>
-        <SiteHeader />
+        <SiteHeader academy={cms.academy} />
         {children}
-        <SiteFooter />
-        <SideFloatStack />
+        <SiteFooter academy={cms.academy} courses={cms.courses} />
+        <SideFloatStack academy={cms.academy} />
       </body>
     </html>
   );
