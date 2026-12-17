@@ -183,8 +183,8 @@ export default function MyAccountClient({ student, courses }) {
                             <strong style={{ color: "var(--gold-light)", fontSize: "0.95rem" }}>
                               {course.icon} {course.title}
                             </strong>
-                            <span className="course-tag" style={{ background: "rgba(16,185,129,0.18)", color: "#6ee7b7" }}>
-                              ✅ Paid • {pricePaid || "Enrolled"}
+                            <span className="course-tag" style={{ background: "rgba(15, 118, 110, 0.12)", color: "#0f766e", borderColor: "rgba(15, 118, 110, 0.28)" }}>
+                              Paid • {pricePaid || "Enrolled"}
                             </span>
                           </div>
                           <div style={{ display: "flex", flexWrap: "wrap", gap: "8px 16px", fontSize: "0.8rem", color: "var(--muted)" }}>

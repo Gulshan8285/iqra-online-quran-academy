@@ -229,12 +229,13 @@ export default function StudentClassroomClient({ academy, course, student, enrol
                       borderRadius: 14,
                       overflow: "hidden",
                       border: "1px solid var(--border-gold)",
-                      background: "#041712",
+                      background: "#092e24",
+                      color: "#ffffff",
                       minHeight: 240,
                       display: "flex",
                       flexDirection: "column",
                       justifyContent: "flex-end",
-                      padding: 18
+                      padding: 20
                     }}
                   >
                     <img
@@ -250,15 +251,15 @@ export default function StudentClassroomClient({ academy, course, student, enrol
                       }}
                     />
                     <div style={{ position: "relative", zIndex: 1 }}>
-                      <span className="course-tag" style={{ marginBottom: 8, display: "inline-block" }}>
-                        📘 Module {activeLesson.number}
+                      <span className="course-tag" style={{ marginBottom: 8, display: "inline-block", color: "#e7cf8b", borderColor: "rgba(231,207,139,0.4)", background: "rgba(231,207,139,0.14)" }}>
+                        Module {activeLesson.number}
                       </span>
-                      <h2 style={{ fontSize: "clamp(1.08rem, 3vw, 1.35rem)", marginBottom: 6 }}>{activeLesson.title}</h2>
-                      <p style={{ color: "var(--muted)", fontSize: "0.86rem", marginBottom: 14, maxWidth: 540 }}>
+                      <h2 style={{ fontSize: "clamp(1.08rem, 3vw, 1.35rem)", marginBottom: 6, color: "#ffffff" }}>{activeLesson.title}</h2>
+                      <p style={{ color: "#e2e8f0", fontSize: "0.86rem", marginBottom: 14, maxWidth: 540 }}>
                         1-on-1 live class on Zoom/Google Meet with {academy.founder} or a certified Female Aalimah.
                       </p>
                       <a href={waUrl} target="_blank" rel="noopener noreferrer" className="btn-wa" style={{ width: "100%", justifyContent: "center" }}>
-                        💬 Join 1-on-1 Live Class on WhatsApp
+                        Join 1-on-1 Live Class on WhatsApp
                       </a>
                     </div>
                   </div>
@@ -346,16 +347,16 @@ export default function StudentClassroomClient({ academy, course, student, enrol
                           </div>
                         </div>
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
-                          <span style={{ fontSize: "0.66rem", color: lesson.hasPlayableVideo ? "#6ee7b7" : "var(--gold-light)", fontWeight: 700 }}>
+                          <span style={{ fontSize: "0.68rem", color: lesson.hasPlayableVideo ? "#0f766e" : "var(--gold-light)", fontWeight: 700 }}>
                             {lesson.hasPlayableVideo ? "Video Ready" : "Live Module"}
                           </span>
                           <span style={{ fontSize: "0.66rem", color: "var(--muted)" }}>{lesson.duration}</span>
                         </div>
                         <strong
                           style={{
-                            fontSize: "0.8rem",
+                            fontSize: "0.82rem",
                             lineHeight: 1.32,
-                            color: isActive ? "var(--gold-light)" : "#fff",
+                            color: isActive ? "var(--emerald)" : "var(--text)",
                             display: "-webkit-box",
                             WebkitLineClamp: 2,
                             WebkitBoxOrient: "vertical",
@@ -386,7 +387,7 @@ export default function StudentClassroomClient({ academy, course, student, enrol
               </div>
 
               <div>
-                <h3 style={{ fontSize: "0.9rem", color: "#fff", marginBottom: 8, fontWeight: 700 }}>
+                <h3 style={{ fontSize: "0.9rem", color: "var(--emerald)", marginBottom: 8, fontWeight: 700 }}>
                   What You Will Learn in This Lesson
                 </h3>
                 <ul className="classroom-topic-list">
@@ -405,20 +406,20 @@ export default function StudentClassroomClient({ academy, course, student, enrol
                   borderRadius: 12,
                   background: "var(--bg-soft)",
                   border: "1px solid var(--border)",
-                  fontSize: "0.8rem",
+                  fontSize: "0.82rem",
                   color: "var(--muted)"
                 }}
               >
                 <div>
-                  <strong style={{ color: "#fff" }}>Instructor:</strong> {academy.founder} &amp; Certified Female Aalimahs
+                  <strong style={{ color: "var(--emerald)" }}>Instructor:</strong> {academy.founder} &amp; Certified Female Aalimahs
                 </div>
                 <div style={{ marginTop: 4 }}>
-                  <strong style={{ color: "#fff" }}>Course Level:</strong> {course.level || "All Ages"}
+                  <strong style={{ color: "var(--emerald)" }}>Course Level:</strong> {course.level || "All Ages"}
                 </div>
               </div>
 
               <a href={waUrl} target="_blank" rel="noopener noreferrer" className="btn-wa" style={{ width: "100%", justifyContent: "center" }}>
-                💬 Get Live 1-on-1 Class Link
+                Get Live 1-on-1 Class Link
               </a>
             </aside>
           </div>
