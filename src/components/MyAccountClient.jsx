@@ -82,7 +82,7 @@ export default function MyAccountClient({ student, courses }) {
       </section>
 
       <section>
-        <div className="container" style={{ display: "grid", gridTemplateColumns: "1fr", gap: 24 }}>
+        <div className="container portal-stack">
           {/* Quick Student Overview Stats */}
           <div className="account-stats-grid">
             <div className="account-stat-card">

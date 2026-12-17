@@ -157,139 +157,212 @@ export default function StudentClassroomClient({ academy, course, student, enrol
       </section>
 
       <section>
-        <div className="container" style={{ display: "grid", gridTemplateColumns: "1fr", gap: 24 }}>
-          {/* Main Split Classroom: Left Video Player + Right "What You Will Learn" Side Panel */}
+        <div className="container portal-stack">
+          {/* Main Split Classroom: Left (Video Player + 8 Scrollable Lesson Cards) | Right (Side Syllabus Panel) */}
           <div className="classroom-layout">
-            {/* Left Column: Active Video Player */}
-            <div className="card" style={{ padding: 18 }}>
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  gap: 10,
-                  marginBottom: 12,
-                  flexWrap: "wrap"
-                }}
-              >
-                <span className="course-tag">
-                  🎬 Lesson {activeLesson.number} of {lessons.length}
-                </span>
-                <span style={{ fontSize: "0.8rem", color: "var(--gold-light)", fontWeight: 700 }}>
-                  ⏱ {activeLesson.duration}
-                </span>
-              </div>
-
-              {ytEmbed ? (
+            {/* Left Column: Active Video Player + Scrollable 8-Lesson Strip */}
+            <div className="classroom-main-col">
+              <div className="card">
                 <div
                   style={{
-                    position: "relative",
-                    paddingBottom: "56.25%",
-                    height: 0,
-                    borderRadius: 16,
-                    overflow: "hidden",
-                    border: "1px solid var(--border-gold)",
-                    background: "#000"
-                  }}
-                >
-                  <iframe
-                    src={ytEmbed}
-                    title={activeLesson.title}
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                    style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", border: 0 }}
-                  />
-                </div>
-              ) : activeLesson.videoUrl ? (
-                <video
-                  key={activeLesson.videoUrl}
-                  controls
-                  controlsList="nodownload"
-                  preload="metadata"
-                  src={activeLesson.videoUrl}
-                  poster={activeLesson.thumbnail}
-                  style={{
-                    width: "100%",
-                    borderRadius: 16,
-                    border: "1px solid var(--border-gold)",
-                    background: "#000",
-                    maxHeight: 460
-                  }}
-                />
-              ) : (
-                <div
-                  style={{
-                    position: "relative",
-                    borderRadius: 16,
-                    overflow: "hidden",
-                    border: "1px solid var(--border-gold)",
-                    background: "#041712",
-                    minHeight: 300,
                     display: "flex",
-                    flexDirection: "column",
-                    justifyContent: "flex-end",
-                    padding: 24
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    gap: 10,
+                    marginBottom: 12,
+                    flexWrap: "wrap"
                   }}
                 >
-                  <img
-                    src={activeLesson.thumbnail}
-                    alt={activeLesson.title}
+                  <span className="course-tag">
+                    🎬 Lesson {activeLesson.number} of {lessons.length}
+                  </span>
+                  <span style={{ fontSize: "0.8rem", color: "var(--gold-light)", fontWeight: 700 }}>
+                    ⏱ {activeLesson.duration}
+                  </span>
+                </div>
+
+                {ytEmbed ? (
+                  <div
                     style={{
-                      position: "absolute",
-                      inset: 0,
+                      position: "relative",
+                      paddingBottom: "56.25%",
+                      height: 0,
+                      borderRadius: 14,
+                      overflow: "hidden",
+                      border: "1px solid var(--border-gold)",
+                      background: "#000"
+                    }}
+                  >
+                    <iframe
+                      src={ytEmbed}
+                      title={activeLesson.title}
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                      style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", border: 0 }}
+                    />
+                  </div>
+                ) : activeLesson.videoUrl ? (
+                  <video
+                    key={activeLesson.videoUrl}
+                    controls
+                    controlsList="nodownload"
+                    preload="metadata"
+                    src={activeLesson.videoUrl}
+                    poster={activeLesson.thumbnail}
+                    style={{
                       width: "100%",
-                      height: "100%",
-                      objectFit: "cover",
-                      opacity: 0.28
+                      borderRadius: 14,
+                      border: "1px solid var(--border-gold)",
+                      background: "#000",
+                      maxHeight: 440
                     }}
                   />
-                  <div style={{ position: "relative", zIndex: 1 }}>
-                    <span className="course-tag" style={{ marginBottom: 10, display: "inline-block" }}>
-                      📘 Live &amp; Recorded Module {activeLesson.number}
-                    </span>
-                    <h2 style={{ fontSize: "1.35rem", marginBottom: 8 }}>{activeLesson.title}</h2>
-                    <p style={{ color: "var(--muted)", fontSize: "0.9rem", marginBottom: 16, maxWidth: 560 }}>
-                      This module is taught 1-on-1 live on Zoom/Google Meet with {academy.founder} or a certified Female Aalimah. Uploaded video recordings from your teacher also play right here!
+                ) : (
+                  <div
+                    style={{
+                      position: "relative",
+                      borderRadius: 14,
+                      overflow: "hidden",
+                      border: "1px solid var(--border-gold)",
+                      background: "#041712",
+                      minHeight: 240,
+                      display: "flex",
+                      flexDirection: "column",
+                      justifyContent: "flex-end",
+                      padding: 18
+                    }}
+                  >
+                    <img
+                      src={activeLesson.thumbnail}
+                      alt={activeLesson.title}
+                      style={{
+                        position: "absolute",
+                        inset: 0,
+                        width: "100%",
+                        height: "100%",
+                        objectFit: "cover",
+                        opacity: 0.28
+                      }}
+                    />
+                    <div style={{ position: "relative", zIndex: 1 }}>
+                      <span className="course-tag" style={{ marginBottom: 8, display: "inline-block" }}>
+                        📘 Module {activeLesson.number}
+                      </span>
+                      <h2 style={{ fontSize: "clamp(1.08rem, 3vw, 1.35rem)", marginBottom: 6 }}>{activeLesson.title}</h2>
+                      <p style={{ color: "var(--muted)", fontSize: "0.86rem", marginBottom: 14, maxWidth: 540 }}>
+                        1-on-1 live class on Zoom/Google Meet with {academy.founder} or a certified Female Aalimah.
+                      </p>
+                      <a href={waUrl} target="_blank" rel="noopener noreferrer" className="btn-wa" style={{ width: "100%", justifyContent: "center" }}>
+                        💬 Join 1-on-1 Live Class on WhatsApp
+                      </a>
+                    </div>
+                  </div>
+                )}
+
+                {/* Prev / Next Lesson Controls */}
+                <div
+                  className="classroom-player-controls"
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    gap: 10,
+                    marginTop: 14
+                  }}
+                >
+                  <button
+                    type="button"
+                    className="btn-outline"
+                    disabled={activeIdx === 0}
+                    onClick={() => selectLesson(Math.max(0, activeIdx - 1))}
+                    style={{ padding: "8px 14px", fontSize: "0.82rem", opacity: activeIdx === 0 ? 0.45 : 1 }}
+                  >
+                    ← Prev Lesson
+                  </button>
+                  <span className="lesson-counter-label" style={{ fontSize: "0.82rem", color: "var(--muted)" }}>
+                    Watching <strong>Lesson {activeLesson.number}</strong> of {lessons.length}
+                  </span>
+                  <button
+                    type="button"
+                    className="btn-gold"
+                    disabled={activeIdx >= lessons.length - 1}
+                    onClick={() => selectLesson(Math.min(lessons.length - 1, activeIdx + 1))}
+                    style={{ padding: "8px 16px", fontSize: "0.82rem", opacity: activeIdx >= lessons.length - 1 ? 0.45 : 1 }}
+                  >
+                    Next Lesson →
+                  </button>
+                </div>
+              </div>
+
+              {/* Left-to-Right Scrollable Strip of 8+ Clickable Video Lesson Boxes (Right under player on mobile & desktop!) */}
+              <div className="card lesson-strip-card">
+                <div className="lesson-strip-header">
+                  <div>
+                    <h2 style={{ fontSize: "1.15rem" }}>🎞️ All Lessons ({lessons.length} Modules)</h2>
+                    <p style={{ fontSize: "0.8rem", color: "var(--muted)" }}>
+                      Swipe left-to-right &amp; tap any lesson to play
                     </p>
-                    <a href={waUrl} target="_blank" rel="noopener noreferrer" className="btn-wa">
-                      💬 Join 1-on-1 Live Class on WhatsApp
-                    </a>
+                  </div>
+                  <div className="lesson-scroll-controls">
+                    <button
+                      type="button"
+                      className="lesson-scroll-btn"
+                      onClick={() => scrollStrip(-1)}
+                      aria-label="Scroll lessons left"
+                    >
+                      ◀
+                    </button>
+                    <button
+                      type="button"
+                      className="lesson-scroll-btn"
+                      onClick={() => scrollStrip(1)}
+                      aria-label="Scroll lessons right"
+                    >
+                      ▶
+                    </button>
                   </div>
                 </div>
-              )}
 
-              {/* Prev / Next Lesson Controls */}
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  gap: 10,
-                  marginTop: 14,
-                  flexWrap: "wrap"
-                }}
-              >
-                <button
-                  type="button"
-                  className="btn-outline"
-                  disabled={activeIdx === 0}
-                  onClick={() => selectLesson(Math.max(0, activeIdx - 1))}
-                  style={{ padding: "8px 14px", fontSize: "0.82rem", opacity: activeIdx === 0 ? 0.45 : 1 }}
-                >
-                  ← Previous Lesson
-                </button>
-                <span style={{ fontSize: "0.82rem", color: "var(--muted)" }}>
-                  Watching <strong>Lesson {activeLesson.number}</strong> of {lessons.length}
-                </span>
-                <button
-                  type="button"
-                  className="btn-gold"
-                  disabled={activeIdx >= lessons.length - 1}
-                  onClick={() => selectLesson(Math.min(lessons.length - 1, activeIdx + 1))}
-                  style={{ padding: "8px 16px", fontSize: "0.82rem", opacity: activeIdx >= lessons.length - 1 ? 0.45 : 1 }}
-                >
-                  Next Lesson →
-                </button>
+                <div className="lesson-strip" ref={stripRef}>
+                  {lessons.map((lesson, idx) => {
+                    const isActive = idx === activeIdx;
+                    return (
+                      <button
+                        key={lesson.id}
+                        type="button"
+                        className={`lesson-box ${isActive ? "active" : ""}`}
+                        onClick={() => selectLesson(idx)}
+                      >
+                        <div className="lesson-thumb">
+                          <img src={lesson.thumbnail} alt={lesson.title} />
+                          <span className="lesson-num-pill">Lesson {String(lesson.number).padStart(2, "0")}</span>
+                          <div className="lesson-play-badge">
+                            <span className="lesson-play-circle">{isActive ? "❚❚" : "▶"}</span>
+                          </div>
+                        </div>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
+                          <span style={{ fontSize: "0.66rem", color: lesson.hasPlayableVideo ? "#6ee7b7" : "var(--gold-light)", fontWeight: 800 }}>
+                            {lesson.hasPlayableVideo ? "🎬 Video" : "📘 Module"}
+                          </span>
+                          <span style={{ fontSize: "0.66rem", color: "var(--muted)" }}>{lesson.duration}</span>
+                        </div>
+                        <strong
+                          style={{
+                            fontSize: "0.8rem",
+                            lineHeight: 1.32,
+                            color: isActive ? "var(--gold-light)" : "#fff",
+                            display: "-webkit-box",
+                            WebkitLineClamp: 2,
+                            WebkitBoxOrient: "vertical",
+                            overflow: "hidden"
+                          }}
+                        >
+                          {lesson.title}
+                        </strong>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
 
@@ -299,16 +372,16 @@ export default function StudentClassroomClient({ academy, course, student, enrol
                 <span className="sec-pill" style={{ marginBottom: 6 }}>
                   📖 Is Video Mein Kya Sikhaya Gaya Hai
                 </span>
-                <h2 style={{ fontSize: "1.22rem", color: "var(--gold-light)", marginBottom: 6 }}>
+                <h2 style={{ fontSize: "1.18rem", color: "var(--gold-light)", marginBottom: 6 }}>
                   Lesson {activeLesson.number}: {activeLesson.title}
                 </h2>
-                <p style={{ fontSize: "0.86rem", color: "var(--muted)", lineHeight: 1.55 }}>
+                <p style={{ fontSize: "0.85rem", color: "var(--muted)", lineHeight: 1.55 }}>
                   {activeLesson.description}
                 </p>
               </div>
 
               <div>
-                <h3 style={{ fontSize: "0.92rem", color: "#fff", marginBottom: 8 }}>
+                <h3 style={{ fontSize: "0.9rem", color: "#fff", marginBottom: 8 }}>
                   ✅ Key Topics Covered in This Class:
                 </h3>
                 <ul className="classroom-topic-list">
@@ -343,77 +416,6 @@ export default function StudentClassroomClient({ academy, course, student, enrol
                 💬 Get Live 1-on-1 Class Link
               </a>
             </aside>
-          </div>
-
-          {/* Left-to-Right Scrollable Strip of 8+ Clickable Video Lesson Boxes */}
-          <div className="card">
-            <div className="lesson-strip-header">
-              <div>
-                <h2 style={{ fontSize: "1.28rem" }}>🎞️ All Course Lessons ({lessons.length} Modules)</h2>
-                <p style={{ fontSize: "0.84rem", color: "var(--muted)" }}>
-                  Scroll left to right and click any lesson box to play its video &amp; view syllabus details.
-                </p>
-              </div>
-              <div className="lesson-scroll-controls">
-                <button
-                  type="button"
-                  className="lesson-scroll-btn"
-                  onClick={() => scrollStrip(-1)}
-                  aria-label="Scroll lessons left"
-                >
-                  ◀
-                </button>
-                <button
-                  type="button"
-                  className="lesson-scroll-btn"
-                  onClick={() => scrollStrip(1)}
-                  aria-label="Scroll lessons right"
-                >
-                  ▶
-                </button>
-              </div>
-            </div>
-
-            <div className="lesson-strip" ref={stripRef}>
-              {lessons.map((lesson, idx) => {
-                const isActive = idx === activeIdx;
-                return (
-                  <button
-                    key={lesson.id}
-                    type="button"
-                    className={`lesson-box ${isActive ? "active" : ""}`}
-                    onClick={() => selectLesson(idx)}
-                  >
-                    <div className="lesson-thumb">
-                      <img src={lesson.thumbnail} alt={lesson.title} />
-                      <span className="lesson-num-pill">Lesson {String(lesson.number).padStart(2, "0")}</span>
-                      <div className="lesson-play-badge">
-                        <span className="lesson-play-circle">{isActive ? "❚❚" : "▶"}</span>
-                      </div>
-                    </div>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
-                      <span style={{ fontSize: "0.68rem", color: lesson.hasPlayableVideo ? "#6ee7b7" : "var(--gold-light)", fontWeight: 800 }}>
-                        {lesson.hasPlayableVideo ? "🎬 Video Ready" : "📘 Class Module"}
-                      </span>
-                      <span style={{ fontSize: "0.68rem", color: "var(--muted)" }}>{lesson.duration}</span>
-                    </div>
-                    <strong
-                      style={{
-                        fontSize: "0.84rem",
-                        lineHeight: 1.35,
-                        color: isActive ? "var(--gold-light)" : "#fff",
-                        display: "-webkit-box",
-                        WebkitLineClamp: 2,
-                        WebkitBoxOrient: "vertical",
-                        overflow: "hidden"
-                      }}
-                    >
-                      {lesson.title}
-                    </strong>
-                  </button>
-                );
-              })}
-            </div>
           </div>
         </div>
       </section>
