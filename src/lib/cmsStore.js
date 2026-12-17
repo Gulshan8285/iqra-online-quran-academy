@@ -1,9 +1,9 @@
 import fs from "fs";
 import path from "path";
-import { put, list } from "@vercel/blob";
+import { put, list, del } from "@vercel/blob";
 import { ACADEMY, COURSES, PLANS, REVIEWS } from "@/data/academyData";
 
-const BLOB_KEY = "cms-content.json";
+const BLOB_PREFIX = "cms-content-";
 const LOCAL_FILE = path.join(process.cwd(), ".cms-local.json");
 
 export function getDefaultCmsData() {
@@ -70,16 +70,20 @@ function mergeWithDefaults(parsed) {
 export async function getLiveCmsData() {
   if (process.env.BLOB_READ_WRITE_TOKEN) {
     try {
-      const { blobs } = await list({ prefix: BLOB_KEY, limit: 5 });
-      const target = blobs.find((b) => b.pathname === BLOB_KEY) || blobs[0];
-      if (target?.url) {
-        const res = await fetch(`${target.url}?t=${Date.now()}`, {
-          cache: "no-store",
-          signal: AbortSignal.timeout(3500)
-        });
-        if (res.ok) {
-          const json = await res.json();
-          return mergeWithDefaults(json);
+      const { blobs } = await list({ prefix: BLOB_PREFIX, limit: 25 });
+      if (blobs.length > 0) {
+        // Pick the newest timestamped blob so there is ZERO CDN overwrite delay
+        const sorted = [...blobs].sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt));
+        const newest = sorted[0];
+        if (newest?.url) {
+          const res = await fetch(newest.url, {
+            cache: "no-store",
+            signal: AbortSignal.timeout(3500)
+          });
+          if (res.ok) {
+            const json = await res.json();
+            return mergeWithDefaults(json);
+          }
         }
       }
     } catch {
@@ -106,13 +110,21 @@ export async function saveLiveCmsData(payload) {
   });
 
   if (process.env.BLOB_READ_WRITE_TOKEN) {
-    await put(BLOB_KEY, JSON.stringify(merged), {
+    const uniqueKey = `${BLOB_PREFIX}${Date.now()}.json`;
+    const created = await put(uniqueKey, JSON.stringify(merged), {
       access: "public",
       addRandomSuffix: false,
-      allowOverwrite: true,
-      cacheControlMaxAge: 0,
       contentType: "application/json"
     });
+
+    // Clean up older CMS snapshots asynchronously without blocking <1s response
+    list({ prefix: BLOB_PREFIX, limit: 30 })
+      .then(({ blobs }) => {
+        const oldUrls = blobs.filter((b) => b.url !== created.url).map((b) => b.url);
+        if (oldUrls.length > 0) return del(oldUrls);
+      })
+      .catch(() => {});
+
     return merged;
   }
 
