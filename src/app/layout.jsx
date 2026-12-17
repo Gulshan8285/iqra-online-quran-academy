@@ -4,6 +4,7 @@ import SiteFooter from "@/components/SiteFooter";
 import SideFloatStack from "@/components/SideFloatStack";
 import { ACADEMY } from "@/data/academyData";
 import { getLiveCmsData } from "@/lib/cmsStore";
+import { getStudentSession } from "@/lib/studentAuth";
 
 export const dynamic = "force-dynamic";
 
@@ -40,7 +41,7 @@ export const metadata = {
 };
 
 export default async function RootLayout({ children }) {
-  const cms = await getLiveCmsData();
+  const [cms, studentSession] = await Promise.all([getLiveCmsData(), getStudentSession()]);
 
   return (
     <html lang="en">
@@ -53,7 +54,7 @@ export default async function RootLayout({ children }) {
         />
       </head>
       <body>
-        <SiteHeader academy={cms.academy} />
+        <SiteHeader academy={cms.academy} isLoggedIn={Boolean(studentSession)} />
         {children}
         <SiteFooter academy={cms.academy} courses={cms.courses} />
         <SideFloatStack academy={cms.academy} />

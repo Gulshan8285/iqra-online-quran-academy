@@ -45,7 +45,8 @@ export function getDefaultCmsData() {
     },
     courses: COURSES.map((c) => ({
       ...c,
-      image: c.image || `/assets/courses/${c.slug}.jpg`
+      image: c.image || `/assets/courses/${c.slug}.jpg`,
+      videos: Array.isArray(c.videos) ? c.videos : []
     })),
     plans: PLANS,
     reviews: REVIEWS,
@@ -60,7 +61,10 @@ function mergeWithDefaults(parsed) {
     academy: { ...defaults.academy, ...(parsed.academy || {}) },
     hero: { ...defaults.hero, ...(parsed.hero || {}) },
     about: { ...defaults.about, ...(parsed.about || {}) },
-    courses: Array.isArray(parsed.courses) && parsed.courses.length > 0 ? parsed.courses : defaults.courses,
+    courses:
+      Array.isArray(parsed.courses) && parsed.courses.length > 0
+        ? parsed.courses.map((c) => ({ ...c, videos: Array.isArray(c.videos) ? c.videos : [] }))
+        : defaults.courses,
     plans: Array.isArray(parsed.plans) && parsed.plans.length > 0 ? parsed.plans : defaults.plans,
     reviews: Array.isArray(parsed.reviews) && parsed.reviews.length > 0 ? parsed.reviews : defaults.reviews,
     updatedAt: parsed.updatedAt || null

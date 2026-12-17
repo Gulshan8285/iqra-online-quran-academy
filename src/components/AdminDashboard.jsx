@@ -64,7 +64,48 @@ function ImageUploadField({ label, value, onChange, helpText }) {
   );
 }
 
-export default function AdminDashboard({ initialAuthed, initialData }) {
+function VideoUploadField({ value, onChange }) {
+  const [uploading, setUploading] = useState(false);
+
+  const handleFile = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
+      const json = await res.json();
+      if (res.ok && json.url) {
+        onChange(json.url);
+      } else {
+        alert(json.error || "Video upload failed");
+      }
+    } catch {
+      alert("Network error during video upload");
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  return (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+      <input
+        className="input"
+        style={{ flex: 1, minWidth: 180 }}
+        placeholder="Uploaded video URL (or click Upload Video)"
+        value={value || ""}
+        onChange={(e) => onChange(e.target.value)}
+      />
+      <label className="btn-outline" style={{ padding: "10px 14px", fontSize: "0.8rem", cursor: "pointer", whiteSpace: "nowrap" }}>
+        {uploading ? "Uploading Video..." : "📤 Upload Video"}
+        <input type="file" accept="video/*" style={{ display: "none" }} onChange={handleFile} disabled={uploading} />
+      </label>
+    </div>
+  );
+}
+
+export default function AdminDashboard({ initialAuthed, initialData, initialStudents = [] }) {
   const [authed, setAuthed] = useState(initialAuthed);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -72,12 +113,15 @@ export default function AdminDashboard({ initialAuthed, initialData }) {
   const [loggingIn, setLoggingIn] = useState(false);
 
   const [cms, setCms] = useState(initialData);
+  const [students, setStudents] = useState(initialStudents);
+  const [grantCourseMap, setGrantCourseMap] = useState({});
   const [activeTab, setActiveTab] = useState({ type: "course", index: 0 });
   const [openGroups, setOpenGroups] = useState({
     hero: false,
     courses: true,
     plans: false,
     reviews: false,
+    students: false,
     about: false,
     contact: false
   });
@@ -100,8 +144,15 @@ export default function AdminDashboard({ initialAuthed, initialData }) {
       if (!res.ok) {
         setAuthError(json.error || "Invalid credentials");
       } else {
-        const dataRes = await fetch("/api/admin/content", { cache: "no-store" });
+        const [dataRes, stuRes] = await Promise.all([
+          fetch("/api/admin/content", { cache: "no-store" }),
+          fetch("/api/admin/students", { cache: "no-store" })
+        ]);
         if (dataRes.ok) setCms(await dataRes.json());
+        if (stuRes.ok) {
+          const sj = await stuRes.json();
+          setStudents(sj.students || []);
+        }
         setAuthed(true);
       }
     } catch {
@@ -248,6 +299,18 @@ export default function AdminDashboard({ initialAuthed, initialData }) {
     setCms((prev) => ({ ...prev, reviews: prev.reviews.filter((_, i) => i !== idx) }));
   };
 
+  const handleStudentAction = async (studentId, action, courseSlug = null) => {
+    const res = await fetch("/api/admin/students", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ studentId, action, courseSlug })
+    });
+    const json = await res.json();
+    if (res.ok && json.students) {
+      setStudents(json.students);
+    }
+  };
+
   if (!authed) {
     return (
       <div className="admin-login-wrap">
@@ -367,6 +430,21 @@ export default function AdminDashboard({ initialAuthed, initialData }) {
                 Manage All Reviews
               </button>
               <button type="button" className="admin-add-btn" onClick={addReview}>+ Add New Review</button>
+            </div>
+          )}
+        </div>
+
+        {/* 5. Students & Enrollments Database */}
+        <div className="admin-drop-group">
+          <button type="button" className="admin-drop-btn" onClick={() => toggleGroup("students")}>
+            <span>👥 Students DB ({students.length})</span>
+            <span>{openGroups.students ? "▾" : "▸"}</span>
+          </button>
+          {openGroups.students && (
+            <div className="admin-drop-list">
+              <button type="button" className={`admin-nav-item ${activeTab.type === "students" ? "active" : ""}`} onClick={() => setActiveTab({ type: "students", index: 0 })}>
+                All Registered Students &amp; Purchases
+              </button>
             </div>
           )}
         </div>
@@ -658,6 +736,105 @@ export default function AdminDashboard({ initialAuthed, initialData }) {
                 </div>
               </div>
             ))}
+
+            {/* Course Videos (Unlisted/Private YouTube Link OR Direct Video File Upload) */}
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 24, marginBottom: 10 }}>
+              <div>
+                <h3 style={{ fontSize: "1.05rem", color: "var(--gold-light)" }}>🎬 Course Videos (Only Visible to Enrolled Students)</h3>
+                <span style={{ fontSize: "0.78rem", color: "var(--soft)" }}>Paste an Unlisted YouTube link OR upload an MP4 video directly.</span>
+              </div>
+              <button
+                type="button"
+                className="btn-gold"
+                style={{ padding: "7px 14px", fontSize: "0.78rem" }}
+                onClick={() =>
+                  updateCourse(activeTab.index, {
+                    videos: [
+                      ...(activeCourse.videos || []),
+                      { id: `vid_${Date.now()}`, title: "Lesson 1: Introduction", duration: "15 mins", description: "", youtubeUrl: "", videoUrl: "" }
+                    ]
+                  })
+                }
+              >
+                + Add Video Lesson
+              </button>
+            </div>
+            {(activeCourse.videos || []).map((vid, vIdx) => (
+              <div key={vid.id || vIdx} className="syllabus-item" style={{ marginBottom: 12 }}>
+                <div className="form-grid">
+                  <div className="form-group">
+                    <label>Lesson Title</label>
+                    <input
+                      className="input"
+                      value={vid.title}
+                      onChange={(e) => {
+                        const next = [...(activeCourse.videos || [])];
+                        next[vIdx] = { ...vid, title: e.target.value };
+                        updateCourse(activeTab.index, { videos: next });
+                      }}
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label>Duration (e.g. 18 mins)</label>
+                    <div style={{ display: "flex", gap: 8 }}>
+                      <input
+                        className="input"
+                        value={vid.duration || ""}
+                        onChange={(e) => {
+                          const next = [...(activeCourse.videos || [])];
+                          next[vIdx] = { ...vid, duration: e.target.value };
+                          updateCourse(activeTab.index, { videos: next });
+                        }}
+                      />
+                      <button
+                        type="button"
+                        className="btn-outline"
+                        style={{ padding: "8px 12px", borderColor: "#ef4444", color: "#fca5a5" }}
+                        onClick={() => updateCourse(activeTab.index, { videos: activeCourse.videos.filter((_, i) => i !== vIdx) })}
+                      >
+                        🗑
+                      </button>
+                    </div>
+                  </div>
+                  <div className="form-group full">
+                    <label>Option 1: Unlisted / Private YouTube Video Link</label>
+                    <input
+                      className="input"
+                      placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/..."
+                      value={vid.youtubeUrl || ""}
+                      onChange={(e) => {
+                        const next = [...(activeCourse.videos || [])];
+                        next[vIdx] = { ...vid, youtubeUrl: e.target.value };
+                        updateCourse(activeTab.index, { videos: next });
+                      }}
+                    />
+                  </div>
+                  <div className="form-group full">
+                    <label>Option 2: Direct Video File Upload (MP4 / WebM)</label>
+                    <VideoUploadField
+                      value={vid.videoUrl || ""}
+                      onChange={(url) => {
+                        const next = [...(activeCourse.videos || [])];
+                        next[vIdx] = { ...vid, videoUrl: url };
+                        updateCourse(activeTab.index, { videos: next });
+                      }}
+                    />
+                  </div>
+                  <div className="form-group full">
+                    <label>Lesson Notes (Optional)</label>
+                    <input
+                      className="input"
+                      value={vid.description || ""}
+                      onChange={(e) => {
+                        const next = [...(activeCourse.videos || [])];
+                        next[vIdx] = { ...vid, description: e.target.value };
+                        updateCourse(activeTab.index, { videos: next });
+                      }}
+                    />
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
         )}
 
@@ -741,6 +918,86 @@ export default function AdminDashboard({ initialAuthed, initialData }) {
                 </div>
               ))}
             </div>
+          </div>
+        )}
+
+        {/* STUDENTS & ENROLLMENTS DATABASE VIEWER */}
+        {activeTab.type === "students" && (
+          <div className="card">
+            <h2 style={{ marginBottom: 6 }}>👥 Registered Students &amp; Enrollments ({students.length})</h2>
+            <p style={{ fontSize: "0.85rem", color: "var(--muted)", marginBottom: 16 }}>
+              Every student who signs up (Name, Phone, Email, City) and their purchased courses are stored here. You can also manually grant or revoke course access.
+            </p>
+            {students.length === 0 ? (
+              <p style={{ color: "var(--soft)" }}>No students registered yet. Students appear here automatically as soon as they sign up on /login.</p>
+            ) : (
+              <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+                {students.map((stu) => {
+                  const selectedGrant = grantCourseMap[stu.id] || cms.courses[0]?.slug || "noorani-qaida";
+                  return (
+                    <div key={stu.id} className="syllabus-item">
+                      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 10, marginBottom: 10 }}>
+                        <div>
+                          <strong style={{ fontSize: "1rem" }}>{stu.name}</strong>
+                          <span style={{ display: "block", fontSize: "0.82rem", color: "var(--muted)" }}>
+                            ✉️ {stu.email} • 📞 {stu.phone} • 📍 {stu.city}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          className="btn-outline"
+                          style={{ padding: "6px 10px", fontSize: "0.75rem", borderColor: "#ef4444", color: "#fca5a5" }}
+                          onClick={() => handleStudentAction(stu.id, "delete")}
+                        >
+                          Delete Student
+                        </button>
+                      </div>
+
+                      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 10 }}>
+                        {(stu.purchasedCourses || []).length === 0 ? (
+                          <span style={{ fontSize: "0.78rem", color: "var(--soft)" }}>No courses purchased yet.</span>
+                        ) : (
+                          stu.purchasedCourses.map((pc) => (
+                            <span key={pc.slug} className="city-pill" style={{ padding: "4px 10px", fontSize: "0.76rem" }}>
+                              ✅ {pc.slug} ({pc.pricePaid})
+                              <button
+                                type="button"
+                                onClick={() => handleStudentAction(stu.id, "revoke", pc.slug)}
+                                style={{ marginLeft: 6, background: "transparent", border: "none", color: "#fca5a5", cursor: "pointer", fontWeight: 800 }}
+                                title="Revoke access"
+                              >
+                                ✕
+                              </button>
+                            </span>
+                          ))
+                        )}
+                      </div>
+
+                      <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                        <select
+                          className="input"
+                          style={{ flex: 1, minWidth: 180, padding: "7px 10px", fontSize: "0.82rem" }}
+                          value={selectedGrant}
+                          onChange={(e) => setGrantCourseMap((m) => ({ ...m, [stu.id]: e.target.value }))}
+                        >
+                          {cms.courses.map((c) => (
+                            <option key={c.slug} value={c.slug}>{c.title}</option>
+                          ))}
+                        </select>
+                        <button
+                          type="button"
+                          className="btn-gold"
+                          style={{ padding: "7px 14px", fontSize: "0.8rem" }}
+                          onClick={() => handleStudentAction(stu.id, "grant", selectedGrant)}
+                        >
+                          + Grant Course Access
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
 

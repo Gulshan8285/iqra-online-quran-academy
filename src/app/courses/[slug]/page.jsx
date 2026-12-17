@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLiveCmsData } from "@/lib/cmsStore";
+import { getStudentSession } from "@/lib/studentAuth";
+import { getStudentsDb } from "@/lib/studentStore";
 import PricingToggleGrid from "@/components/PricingToggleGrid";
+import CourseBuyBox from "@/components/CourseBuyBox";
 import WhatsAppForm from "@/components/WhatsAppForm";
 
 export const dynamic = "force-dynamic";
@@ -20,9 +23,16 @@ export async function generateMetadata({ params }) {
 
 export default async function CourseDetailPage({ params }) {
   const { slug } = await params;
-  const { academy, courses } = await getLiveCmsData();
+  const [{ academy, courses }, session] = await Promise.all([getLiveCmsData(), getStudentSession()]);
   const course = courses.find((c) => c.slug === slug);
   if (!course) notFound();
+
+  let isOwned = false;
+  if (session) {
+    const students = await getStudentsDb();
+    const stu = students.find((s) => s.id === session.id);
+    isOwned = Boolean(stu?.purchasedCourses?.some((p) => p.slug === course.slug));
+  }
 
   return (
     <main>
@@ -92,7 +102,8 @@ export default async function CourseDetailPage({ params }) {
         </div>
 
         <aside id="course-enroll" style={{ position: "sticky", top: 108 }}>
-          <WhatsAppForm defaultCourse={course.title} title={`Enroll in ${course.title}`} academy={academy} courses={courses} />
+          <CourseBuyBox course={course} isLoggedIn={Boolean(session)} isOwned={isOwned} academy={academy} />
+          <WhatsAppForm defaultCourse={course.title} title={`Or Book Free 3-Day Trial`} academy={academy} courses={courses} />
         </aside>
       </div>
     </main>

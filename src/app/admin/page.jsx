@@ -1,5 +1,6 @@
 import { getAdminSession } from "@/lib/adminAuth";
 import { getLiveCmsData } from "@/lib/cmsStore";
+import { getStudentsDb, sanitizeStudent } from "@/lib/studentStore";
 import AdminDashboard from "@/components/AdminDashboard";
 
 export const dynamic = "force-dynamic";
@@ -12,5 +13,6 @@ export const metadata = {
 export default async function AdminPage() {
   const session = await getAdminSession();
   const data = await getLiveCmsData();
-  return <AdminDashboard initialAuthed={Boolean(session)} initialData={data} />;
+  const students = session ? (await getStudentsDb()).map(sanitizeStudent) : [];
+  return <AdminDashboard initialAuthed={Boolean(session)} initialData={data} initialStudents={students} />;
 }

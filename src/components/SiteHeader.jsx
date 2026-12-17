@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ACADEMY } from "@/data/academyData";
 
-export default function SiteHeader({ academy = ACADEMY }) {
+export default function SiteHeader({ academy = ACADEMY, isLoggedIn = false }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
 
@@ -63,6 +63,25 @@ export default function SiteHeader({ academy = ACADEMY }) {
             <Link href="/contact" className={`nav-pill ${isActive("/contact") ? "active" : ""}`} onClick={() => setMenuOpen(false)}>
               Contact Us
             </Link>
+            {isLoggedIn ? (
+              <Link
+                href="/my-account"
+                className={`nav-pill ${isActive("/my-account") ? "active" : ""}`}
+                style={{ borderColor: "var(--border-gold)", color: "var(--gold-light)" }}
+                onClick={() => setMenuOpen(false)}
+              >
+                👤 My Account
+              </Link>
+            ) : (
+              <Link
+                href="/login"
+                className={`nav-pill ${isActive("/login") ? "active" : ""}`}
+                style={{ background: "rgba(234, 179, 8, 0.16)", borderColor: "var(--border-gold)", color: "var(--gold-light)" }}
+                onClick={() => setMenuOpen(false)}
+              >
+                Login / Sign Up
+              </Link>
+            )}
           </nav>
         </div>
       </header>
