@@ -1,11 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ACADEMY, CITIES, COURSES } from "@/data/academyData";
+import { CITIES } from "@/data/academyData";
+import { getLiveCmsData } from "@/lib/cmsStore";
 import WhatsAppForm from "@/components/WhatsAppForm";
 
-export function generateStaticParams() {
-  return CITIES.map((h) => ({ slug: h.slug }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
@@ -23,6 +22,8 @@ export default async function CityDetailPage({ params }) {
   const hub = CITIES.find((h) => h.slug === slug);
   if (!hub) notFound();
 
+  const { academy, courses } = await getLiveCmsData();
+
   return (
     <main>
       <section className="detail-hero">
@@ -33,7 +34,7 @@ export default async function CityDetailPage({ params }) {
             Online Quran Classes in {hub.city}, {hub.country}
           </h1>
           <p style={{ color: "var(--muted)", maxWidth: 740 }}>
-            Learn Noorani Qaida, Nazra Quran with Tajweed, Hifz-ul-Quran, and Islamic Studies 1-on-1 from home in {hub.city} ({hub.tz}) with {ACADEMY.founder} &amp; certified Female Aalimahs.
+            Learn Noorani Qaida, Nazra Quran with Tajweed, Hifz-ul-Quran, and Islamic Studies 1-on-1 from home in {hub.city} ({hub.tz}) with {academy.founder} &amp; certified Female Aalimahs.
           </p>
         </div>
       </section>
@@ -53,7 +54,7 @@ export default async function CityDetailPage({ params }) {
           <div className="card">
             <h2 style={{ fontSize: "1.25rem", marginBottom: 12 }}>Available Courses in {hub.city}</h2>
             <div className="syllabus-list">
-              {COURSES.slice(0, 6).map((c) => (
+              {courses.slice(0, 6).map((c) => (
                 <Link key={c.slug} href={`/courses/${c.slug}`} className="syllabus-item" style={{ display: "block" }}>
                   <strong>{c.icon} {c.title} — {c.duration} ({c.startingPrice})</strong>
                   <span>{c.tagline} (View full syllabus &amp; pricing →)</span>
@@ -64,7 +65,12 @@ export default async function CityDetailPage({ params }) {
         </div>
 
         <aside style={{ position: "sticky", top: 108 }}>
-          <WhatsAppForm defaultCity={`${hub.city}, ${hub.country}`} title={`Book Free 3-Day Trial in ${hub.city}`} />
+          <WhatsAppForm
+            defaultCity={`${hub.city}, ${hub.country}`}
+            title={`Book Free 3-Day Trial in ${hub.city}`}
+            academy={academy}
+            courses={courses}
+          />
         </aside>
       </div>
     </main>

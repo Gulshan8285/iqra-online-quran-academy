@@ -23,13 +23,17 @@ export async function POST(request) {
     const nextData = body?.reset ? getDefaultCmsData() : body;
     const saved = await saveLiveCmsData(nextData);
 
-    // Revalidate entire Next.js layout & routes immediately (<1s live)
+    // Revalidate every route across the site immediately
     revalidatePath("/", "layout");
     revalidatePath("/");
     revalidatePath("/courses");
+    revalidatePath("/courses/[slug]", "page");
     revalidatePath("/pricing");
+    revalidatePath("/plans/[slug]", "page");
     revalidatePath("/about");
     revalidatePath("/contact");
+    revalidatePath("/cities");
+    revalidatePath("/cities/[slug]", "page");
 
     return NextResponse.json({ ok: true, data: saved });
   } catch (err) {

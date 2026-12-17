@@ -27,9 +27,9 @@ export default function SiteFooter({ academy = ACADEMY, courses = COURSES }) {
         <div className="footer-cta-banner">
           <div>
             <span className="sec-pill" style={{ marginBottom: 8 }}>Free 3-Day Trial Classes</span>
-            <h3>Start Your Child&apos;s Quran Journey Today</h3>
+            <h3>{academy.footerCtaTitle || "Start Your Child's Quran Journey Today"}</h3>
             <p style={{ fontSize: "0.88rem", color: "var(--muted)" }}>
-              1-on-1 live classes on Zoom &amp; Google Meet • Male Qaris &amp; Female Aalimahs
+              {academy.footerCtaSubtitle || "1-on-1 live classes on Zoom & Google Meet • Male Qaris & Female Aalimahs"}
             </p>
           </div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
@@ -47,7 +47,7 @@ export default function SiteFooter({ academy = ACADEMY, courses = COURSES }) {
 
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
           <div className="brand-pill">
-            <div className="brand-logo"><img src="/assets/logo.jpg" alt="Academy Logo" /></div>
+            <div className="brand-logo"><img src={academy.logoUrl || "/assets/logo.jpg"} alt="Academy Logo" /></div>
             <div className="brand-titles">
               <span className="brand-name">{academy.name}</span>
               <span className="brand-sub">{academy.academyName} • {academy.founder}</span>

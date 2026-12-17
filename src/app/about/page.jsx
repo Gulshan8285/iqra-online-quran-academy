@@ -28,7 +28,7 @@ export default async function AboutPage() {
       <section>
         <div className="container about-grid">
           <div className="card teacher-box">
-            <img src="/assets/maulana-usman-qasmi.jpg" alt={about.founderName} />
+            <img src={about.founderPhoto || "/assets/maulana-usman-qasmi.jpg"} alt={about.founderName} />
             <strong>{about.founderName}</strong>
             <span>{about.founderTitle}</span>
           </div>

@@ -27,7 +27,7 @@ export default function SiteHeader({ academy = ACADEMY }) {
         <div className="header-capsule">
           <Link href="/" className="brand-pill" onClick={() => setMenuOpen(false)}>
             <div className="brand-logo">
-              <img src="/assets/logo.jpg" alt={`${academy.name} Logo`} />
+              <img src={academy.logoUrl || "/assets/logo.jpg"} alt={`${academy.name} Logo`} />
             </div>
             <div className="brand-titles">
               <span className="brand-name">{academy.shortName}</span>

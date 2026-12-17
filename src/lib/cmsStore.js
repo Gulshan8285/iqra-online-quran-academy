@@ -10,13 +10,29 @@ export function getDefaultCmsData() {
   return {
     academy: {
       ...ACADEMY,
+      logoUrl: "/assets/logo.jpg",
       announcement:
-        "Admissions Open Worldwide • Free 3-Day Live Trial Classes on Zoom & Google Meet • Qualified Female Aalimahs Available"
+        "Admissions Open Worldwide • Free 3-Day Live Trial Classes on Zoom & Google Meet • Qualified Female Aalimahs Available",
+      footerCtaTitle: "Start Your Child's Quran Journey Today",
+      footerCtaSubtitle: "1-on-1 live classes on Zoom & Google Meet • Male Qaris & Female Aalimahs"
+    },
+    hero: {
+      bismillahTag: "• 1-on-1 Live Worldwide",
+      titleMain: "Learn Quran Online with",
+      titleHighlight: "Tajweed & Makharij",
+      urduTagline: "قرآن کریم تجوید کے ساتھ گھر بیٹھے سیکھیں",
+      subtitle:
+        "Live 1-on-1 Zoom & Google Meet classes with Maulana Muhammad Usman Qasmi and certified female Aalimahs.",
+      chip1: "✅ Free 3-Day Trial",
+      chip2: "🧕 Female Aalimahs",
+      chip3: "💎 From ₹1,499/mo",
+      bannerImage: ""
     },
     about: {
       pageTitle: ACADEMY.name,
       pageSubtitle:
         "Dedicated to spreading authentic Quranic recitation with Tajweed, Makharij, Hifz, and Islamic values to Muslim families across India and 36+ international cities.",
+      founderPhoto: "/assets/maulana-usman-qasmi.jpg",
       founderName: ACADEMY.founder,
       founderTitle: "Hafiz • Qari • Mufti • Mudarris (Darul Uloom Graduate)",
       founderUrdu: "مولانا محمد عثمان قاسمی — حافظ، قاری، مفتی و مدرس",
@@ -42,6 +58,7 @@ function mergeWithDefaults(parsed) {
   if (!parsed || typeof parsed !== "object") return defaults;
   return {
     academy: { ...defaults.academy, ...(parsed.academy || {}) },
+    hero: { ...defaults.hero, ...(parsed.hero || {}) },
     about: { ...defaults.about, ...(parsed.about || {}) },
     courses: Array.isArray(parsed.courses) && parsed.courses.length > 0 ? parsed.courses : defaults.courses,
     plans: Array.isArray(parsed.plans) && parsed.plans.length > 0 ? parsed.plans : defaults.plans,
@@ -66,7 +83,7 @@ export async function getLiveCmsData() {
         }
       }
     } catch {
-      // Fall back cleanly to defaults if Blob read fails
+      // Fall back cleanly to defaults
     }
   }
 

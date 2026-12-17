@@ -2,6 +2,68 @@
 
 import { useState } from "react";
 
+function ImageUploadField({ label, value, onChange, helpText }) {
+  const [uploading, setUploading] = useState(false);
+
+  const handleFile = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
+      const json = await res.json();
+      if (res.ok && json.url) {
+        onChange(json.url);
+      } else {
+        alert(json.error || "Upload failed");
+      }
+    } catch {
+      alert("Network error during upload");
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  return (
+    <div className="form-group full">
+      <label>{label}</label>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
+        {value && (
+          <img
+            src={value}
+            alt={label}
+            style={{ width: 88, height: 48, objectFit: "cover", borderRadius: 8, border: "1px solid var(--border-gold)" }}
+          />
+        )}
+        <input
+          className="input"
+          style={{ flex: 1, minWidth: 200 }}
+          value={value || ""}
+          placeholder="/assets/..."
+          onChange={(e) => onChange(e.target.value)}
+        />
+        <label className="btn-outline" style={{ padding: "10px 14px", fontSize: "0.82rem", cursor: "pointer", whiteSpace: "nowrap" }}>
+          {uploading ? "Uploading..." : "📤 Upload Image"}
+          <input type="file" accept="image/*" style={{ display: "none" }} onChange={handleFile} disabled={uploading} />
+        </label>
+        {value && (
+          <button
+            type="button"
+            className="btn-outline"
+            style={{ padding: "10px 12px", fontSize: "0.78rem" }}
+            onClick={() => onChange("")}
+          >
+            Clear
+          </button>
+        )}
+      </div>
+      {helpText && <span style={{ fontSize: "0.74rem", color: "var(--soft)" }}>{helpText}</span>}
+    </div>
+  );
+}
+
 export default function AdminDashboard({ initialAuthed, initialData }) {
   const [authed, setAuthed] = useState(initialAuthed);
   const [email, setEmail] = useState("");
@@ -12,6 +74,7 @@ export default function AdminDashboard({ initialAuthed, initialData }) {
   const [cms, setCms] = useState(initialData);
   const [activeTab, setActiveTab] = useState({ type: "course", index: 0 });
   const [openGroups, setOpenGroups] = useState({
+    hero: false,
     courses: true,
     plans: false,
     reviews: false,
@@ -38,9 +101,7 @@ export default function AdminDashboard({ initialAuthed, initialData }) {
         setAuthError(json.error || "Invalid credentials");
       } else {
         const dataRes = await fetch("/api/admin/content", { cache: "no-store" });
-        if (dataRes.ok) {
-          setCms(await dataRes.json());
-        }
+        if (dataRes.ok) setCms(await dataRes.json());
         setAuthed(true);
       }
     } catch {
@@ -67,8 +128,8 @@ export default function AdminDashboard({ initialAuthed, initialData }) {
       const json = await res.json();
       if (res.ok && json.data) {
         setCms(json.data);
-        setSaveStatus("✅ Saved & Live on Website (<1s)!");
-        setTimeout(() => setSaveStatus(""), 4000);
+        setSaveStatus("✅ Saved & Live on All Pages (<1s)!");
+        setTimeout(() => setSaveStatus(""), 4500);
       } else {
         setSaveStatus(`❌ ${json.error || "Save failed"}`);
       }
@@ -84,7 +145,6 @@ export default function AdminDashboard({ initialAuthed, initialData }) {
     await handleSave({ reset: true });
   };
 
-  // Course helpers
   const updateCourse = (idx, patch) => {
     setCms((prev) => {
       const nextCourses = [...prev.courses];
@@ -95,9 +155,8 @@ export default function AdminDashboard({ initialAuthed, initialData }) {
 
   const addCourse = () => {
     const newIndex = cms.courses.length;
-    const slug = `new-course-${Date.now().toString().slice(-4)}`;
     const newCourse = {
-      slug,
+      slug: `new-course-${Date.now().toString().slice(-4)}`,
       num: `Course ${String(newIndex + 1).padStart(2, "0")}`,
       icon: "📖",
       title: "New Quran Course",
@@ -124,14 +183,10 @@ export default function AdminDashboard({ initialAuthed, initialData }) {
   const deleteCourse = (idx) => {
     if (cms.courses.length <= 1) return alert("At least 1 course is required.");
     if (!confirm(`Delete "${cms.courses[idx].title}"?`)) return;
-    setCms((prev) => ({
-      ...prev,
-      courses: prev.courses.filter((_, i) => i !== idx)
-    }));
+    setCms((prev) => ({ ...prev, courses: prev.courses.filter((_, i) => i !== idx) }));
     setActiveTab({ type: "course", index: 0 });
   };
 
-  // Plan helpers
   const updatePlan = (idx, patch) => {
     setCms((prev) => {
       const next = [...prev.plans];
@@ -140,7 +195,30 @@ export default function AdminDashboard({ initialAuthed, initialData }) {
     });
   };
 
-  // Review helpers
+  const addPlan = () => {
+    const newIdx = cms.plans.length;
+    setCms((prev) => ({
+      ...prev,
+      plans: [
+        ...prev.plans,
+        {
+          slug: `plan-${Date.now().toString().slice(-4)}`,
+          name: "New Custom Plan",
+          badge: "Custom Plan",
+          popular: false,
+          inr: "₹1,800",
+          usd: "$55",
+          period: "per month",
+          summary: "Personalized 1-on-1 online classes.",
+          includedCourses: ["Quran Reading (Nazra)"],
+          highlights: ["3 Days Free Trial", "Zoom / Google Meet"]
+        }
+      ]
+    }));
+    setOpenGroups((prev) => ({ ...prev, plans: true }));
+    setActiveTab({ type: "plan", index: newIdx });
+  };
+
   const updateReview = (idx, patch) => {
     setCms((prev) => {
       const next = [...prev.reviews];
@@ -150,7 +228,6 @@ export default function AdminDashboard({ initialAuthed, initialData }) {
   };
 
   const addReview = () => {
-    const idx = cms.reviews.length;
     setCms((prev) => ({
       ...prev,
       reviews: [
@@ -168,10 +245,7 @@ export default function AdminDashboard({ initialAuthed, initialData }) {
   };
 
   const deleteReview = (idx) => {
-    setCms((prev) => ({
-      ...prev,
-      reviews: prev.reviews.filter((_, i) => i !== idx)
-    }));
+    setCms((prev) => ({ ...prev, reviews: prev.reviews.filter((_, i) => i !== idx) }));
   };
 
   if (!authed) {
@@ -179,10 +253,10 @@ export default function AdminDashboard({ initialAuthed, initialData }) {
       <div className="admin-login-wrap">
         <div className="card admin-login-card">
           <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 18 }}>
-            <div className="brand-logo"><img src="/assets/logo.jpg" alt="Logo" /></div>
+            <div className="brand-logo"><img src={cms.academy.logoUrl || "/assets/logo.jpg"} alt="Logo" /></div>
             <div>
               <h1 style={{ fontSize: "1.25rem", margin: 0 }}>Academy Admin Panel</h1>
-              <span style={{ fontSize: "0.78rem", color: "var(--gold-light)" }}>Jamia Islamia Tajweed-ul-Quran</span>
+              <span style={{ fontSize: "0.78rem", color: "var(--gold-light)" }}>{cms.academy.shortName}</span>
             </div>
           </div>
           <form onSubmit={handleLogin} className="form-grid" style={{ gridTemplateColumns: "1fr" }}>
@@ -209,17 +283,33 @@ export default function AdminDashboard({ initialAuthed, initialData }) {
 
   return (
     <div className="admin-shell">
-      {/* Left Sidebar with Collapsible Dropdowns */}
       <aside className="admin-sidebar">
         <div className="admin-brand">
-          <div className="brand-logo" style={{ width: 34, height: 34 }}><img src="/assets/logo.jpg" alt="Logo" /></div>
+          <div className="brand-logo" style={{ width: 34, height: 34 }}>
+            <img src={cms.academy.logoUrl || "/assets/logo.jpg"} alt="Logo" />
+          </div>
           <div>
             <strong style={{ display: "block", fontSize: "0.9rem" }}>Admin Panel</strong>
-            <span style={{ fontSize: "0.7rem", color: "var(--gold-light)" }}>Instant Live CMS</span>
+            <span style={{ fontSize: "0.7rem", color: "var(--gold-light)" }}>All-Pages Live CMS</span>
           </div>
         </div>
 
-        {/* Dropdown 1: Courses */}
+        {/* 1. Hero & Banner */}
+        <div className="admin-drop-group">
+          <button type="button" className="admin-drop-btn" onClick={() => toggleGroup("hero")}>
+            <span>🏠 Hero, Banner &amp; Logo</span>
+            <span>{openGroups.hero ? "▾" : "▸"}</span>
+          </button>
+          {openGroups.hero && (
+            <div className="admin-drop-list">
+              <button type="button" className={`admin-nav-item ${activeTab.type === "hero" ? "active" : ""}`} onClick={() => setActiveTab({ type: "hero", index: 0 })}>
+                Edit Hero, Logo &amp; Banner
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* 2. Courses */}
         <div className="admin-drop-group">
           <button type="button" className="admin-drop-btn" onClick={() => toggleGroup("courses")}>
             <span>📚 Courses ({cms.courses.length})</span>
@@ -237,14 +327,12 @@ export default function AdminDashboard({ initialAuthed, initialData }) {
                   {c.icon} {c.title}
                 </button>
               ))}
-              <button type="button" className="admin-add-btn" onClick={addCourse}>
-                + Add New Course
-              </button>
+              <button type="button" className="admin-add-btn" onClick={addCourse}>+ Add New Course</button>
             </div>
           )}
         </div>
 
-        {/* Dropdown 2: Pricing Plans */}
+        {/* 3. Pricing Plans */}
         <div className="admin-drop-group">
           <button type="button" className="admin-drop-btn" onClick={() => toggleGroup("plans")}>
             <span>💎 Pricing Plans ({cms.plans.length})</span>
@@ -254,7 +342,7 @@ export default function AdminDashboard({ initialAuthed, initialData }) {
             <div className="admin-drop-list">
               {cms.plans.map((p, idx) => (
                 <button
-                  key={p.slug}
+                  key={p.slug + idx}
                   type="button"
                   className={`admin-nav-item ${activeTab.type === "plan" && activeTab.index === idx ? "active" : ""}`}
                   onClick={() => setActiveTab({ type: "plan", index: idx })}
@@ -262,11 +350,12 @@ export default function AdminDashboard({ initialAuthed, initialData }) {
                   {p.name} ({p.inr})
                 </button>
               ))}
+              <button type="button" className="admin-add-btn" onClick={addPlan}>+ Add New Plan</button>
             </div>
           )}
         </div>
 
-        {/* Dropdown 3: Reviews */}
+        {/* 4. Reviews */}
         <div className="admin-drop-group">
           <button type="button" className="admin-drop-btn" onClick={() => toggleGroup("reviews")}>
             <span>⭐ Reviews ({cms.reviews.length})</span>
@@ -274,21 +363,15 @@ export default function AdminDashboard({ initialAuthed, initialData }) {
           </button>
           {openGroups.reviews && (
             <div className="admin-drop-list">
-              <button
-                type="button"
-                className={`admin-nav-item ${activeTab.type === "reviews" ? "active" : ""}`}
-                onClick={() => setActiveTab({ type: "reviews", index: 0 })}
-              >
+              <button type="button" className={`admin-nav-item ${activeTab.type === "reviews" ? "active" : ""}`} onClick={() => setActiveTab({ type: "reviews", index: 0 })}>
                 Manage All Reviews
               </button>
-              <button type="button" className="admin-add-btn" onClick={addReview}>
-                + Add New Review
-              </button>
+              <button type="button" className="admin-add-btn" onClick={addReview}>+ Add New Review</button>
             </div>
           )}
         </div>
 
-        {/* Dropdown 4: About Us */}
+        {/* 5. About Us */}
         <div className="admin-drop-group">
           <button type="button" className="admin-drop-btn" onClick={() => toggleGroup("about")}>
             <span>🕌 About Us</span>
@@ -296,38 +379,29 @@ export default function AdminDashboard({ initialAuthed, initialData }) {
           </button>
           {openGroups.about && (
             <div className="admin-drop-list">
-              <button
-                type="button"
-                className={`admin-nav-item ${activeTab.type === "about" ? "active" : ""}`}
-                onClick={() => setActiveTab({ type: "about", index: 0 })}
-              >
-                Edit About &amp; Teachers
+              <button type="button" className={`admin-nav-item ${activeTab.type === "about" ? "active" : ""}`} onClick={() => setActiveTab({ type: "about", index: 0 })}>
+                Edit About, Photo &amp; Teachers
               </button>
             </div>
           )}
         </div>
 
-        {/* Dropdown 5: Contact Us */}
+        {/* 6. Contact Us & Footer */}
         <div className="admin-drop-group">
           <button type="button" className="admin-drop-btn" onClick={() => toggleGroup("contact")}>
-            <span>📞 Contact Us &amp; Banner</span>
+            <span>📞 Contact &amp; Footer</span>
             <span>{openGroups.contact ? "▾" : "▸"}</span>
           </button>
           {openGroups.contact && (
             <div className="admin-drop-list">
-              <button
-                type="button"
-                className={`admin-nav-item ${activeTab.type === "contact" ? "active" : ""}`}
-                onClick={() => setActiveTab({ type: "contact", index: 0 })}
-              >
-                Edit Phone, WhatsApp &amp; Address
+              <button type="button" className={`admin-nav-item ${activeTab.type === "contact" ? "active" : ""}`} onClick={() => setActiveTab({ type: "contact", index: 0 })}>
+                Edit Phone, Email &amp; Footer
               </button>
             </div>
           )}
         </div>
       </aside>
 
-      {/* Main Editor Workspace */}
       <div className="admin-main">
         <div className="admin-topbar">
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
@@ -340,16 +414,68 @@ export default function AdminDashboard({ initialAuthed, initialData }) {
             {saveStatus && <span style={{ fontSize: "0.86rem", fontWeight: 700, color: "var(--gold-light)" }}>{saveStatus}</span>}
           </div>
           <div style={{ display: "flex", gap: 8 }}>
-            <button type="button" className="btn-outline" style={{ padding: "8px 14px", fontSize: "0.8rem" }} onClick={handleReset}>
-              ↺ Reset
-            </button>
-            <button type="button" className="btn-outline" style={{ padding: "8px 14px", fontSize: "0.8rem", borderColor: "#f87171", color: "#fca5a5" }} onClick={handleLogout}>
-              Logout
-            </button>
+            <button type="button" className="btn-outline" style={{ padding: "8px 14px", fontSize: "0.8rem" }} onClick={handleReset}>↺ Reset</button>
+            <button type="button" className="btn-outline" style={{ padding: "8px 14px", fontSize: "0.8rem", borderColor: "#f87171", color: "#fca5a5" }} onClick={handleLogout}>Logout</button>
           </div>
         </div>
 
-        {/* 1. COURSE EDITOR */}
+        {/* HERO, LOGO & BANNER EDITOR */}
+        {activeTab.type === "hero" && (
+          <div className="card">
+            <h2 style={{ marginBottom: 16 }}>Edit Hero, Logo &amp; Banner</h2>
+            <div className="form-grid">
+              <ImageUploadField
+                label="Website Logo (Header & Footer)"
+                value={cms.academy.logoUrl}
+                onChange={(url) => setCms({ ...cms, academy: { ...cms.academy, logoUrl: url || "/assets/logo.jpg" } })}
+              />
+              <ImageUploadField
+                label="Custom Hero Banner Image (Optional — leave empty to keep animated Qari & Child scene)"
+                value={cms.hero.bannerImage}
+                onChange={(url) => setCms({ ...cms, hero: { ...cms.hero, bannerImage: url } })}
+                helpText="Upload any banner image directly or click Clear to restore the animated Qari scene."
+              />
+              <div className="form-group">
+                <label>Brand Title (Header)</label>
+                <input className="input" value={cms.academy.shortName} onChange={(e) => setCms({ ...cms, academy: { ...cms.academy, shortName: e.target.value } })} />
+              </div>
+              <div className="form-group">
+                <label>Brand Subtitle</label>
+                <input className="input" value={cms.academy.academyName} onChange={(e) => setCms({ ...cms, academy: { ...cms.academy, academyName: e.target.value } })} />
+              </div>
+              <div className="form-group">
+                <label>Hero Headline Part 1</label>
+                <input className="input" value={cms.hero.titleMain} onChange={(e) => setCms({ ...cms, hero: { ...cms.hero, titleMain: e.target.value } })} />
+              </div>
+              <div className="form-group">
+                <label>Hero Highlighted Part (Gold)</label>
+                <input className="input" value={cms.hero.titleHighlight} onChange={(e) => setCms({ ...cms, hero: { ...cms.hero, titleHighlight: e.target.value } })} />
+              </div>
+              <div className="form-group full">
+                <label>Hero Urdu Tagline</label>
+                <input className="input arabic-text" value={cms.hero.urduTagline} onChange={(e) => setCms({ ...cms, hero: { ...cms.hero, urduTagline: e.target.value } })} />
+              </div>
+              <div className="form-group full">
+                <label>Hero Subtitle</label>
+                <textarea className="input" rows={2} value={cms.hero.subtitle} onChange={(e) => setCms({ ...cms, hero: { ...cms.hero, subtitle: e.target.value } })} />
+              </div>
+              <div className="form-group">
+                <label>Hero Chip 1</label>
+                <input className="input" value={cms.hero.chip1} onChange={(e) => setCms({ ...cms, hero: { ...cms.hero, chip1: e.target.value } })} />
+              </div>
+              <div className="form-group">
+                <label>Hero Chip 2</label>
+                <input className="input" value={cms.hero.chip2} onChange={(e) => setCms({ ...cms, hero: { ...cms.hero, chip2: e.target.value } })} />
+              </div>
+              <div className="form-group">
+                <label>Hero Chip 3</label>
+                <input className="input" value={cms.hero.chip3} onChange={(e) => setCms({ ...cms, hero: { ...cms.hero, chip3: e.target.value } })} />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* COURSE EDITOR */}
         {activeCourse && (
           <div className="card">
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
@@ -360,12 +486,17 @@ export default function AdminDashboard({ initialAuthed, initialData }) {
             </div>
 
             <div className="form-grid">
+              <ImageUploadField
+                label="Course Image / Banner (Shown on Cards & Detail Page)"
+                value={activeCourse.image || `/assets/courses/${activeCourse.slug}.jpg`}
+                onChange={(url) => updateCourse(activeTab.index, { image: url })}
+              />
               <div className="form-group">
                 <label>Course Title</label>
                 <input className="input" value={activeCourse.title} onChange={(e) => updateCourse(activeTab.index, { title: e.target.value })} />
               </div>
               <div className="form-group">
-                <label>URL Slug (e.g. noorani-qaida)</label>
+                <label>URL Slug</label>
                 <input className="input" value={activeCourse.slug} onChange={(e) => updateCourse(activeTab.index, { slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-") })} />
               </div>
               <div className="form-group">
@@ -373,7 +504,7 @@ export default function AdminDashboard({ initialAuthed, initialData }) {
                 <input className="input arabic-text" value={activeCourse.urdu} onChange={(e) => updateCourse(activeTab.index, { urdu: e.target.value })} />
               </div>
               <div className="form-group">
-                <label>Starting Price Badge (e.g. ₹1,499/mo)</label>
+                <label>Starting Price Badge</label>
                 <input className="input" value={activeCourse.startingPrice} onChange={(e) => updateCourse(activeTab.index, { startingPrice: e.target.value })} />
               </div>
               <div className="form-group">
@@ -384,21 +515,96 @@ export default function AdminDashboard({ initialAuthed, initialData }) {
                 <label>Ideal Level</label>
                 <input className="input" value={activeCourse.level} onChange={(e) => updateCourse(activeTab.index, { level: e.target.value })} />
               </div>
-              <div className="form-group full">
-                <label>Course Image URL</label>
-                <input className="input" value={activeCourse.image || `/assets/courses/${activeCourse.slug}.jpg`} onChange={(e) => updateCourse(activeTab.index, { image: e.target.value })} />
+              <div className="form-group">
+                <label>Format</label>
+                <input className="input" value={activeCourse.format} onChange={(e) => updateCourse(activeTab.index, { format: e.target.value })} />
+              </div>
+              <div className="form-group">
+                <label>Tutors</label>
+                <input className="input" value={activeCourse.tutors} onChange={(e) => updateCourse(activeTab.index, { tutors: e.target.value })} />
               </div>
               <div className="form-group full">
-                <label>Short Tagline (Shown on Course Cards)</label>
+                <label>Short Tagline</label>
                 <input className="input" value={activeCourse.tagline} onChange={(e) => updateCourse(activeTab.index, { tagline: e.target.value })} />
               </div>
               <div className="form-group full">
                 <label>Full Course Description / Overview</label>
                 <textarea className="input" rows={3} value={activeCourse.overview} onChange={(e) => updateCourse(activeTab.index, { overview: e.target.value })} />
               </div>
+              <div className="form-group full">
+                <label>Key Learning Outcomes (one per line)</label>
+                <textarea
+                  className="input"
+                  rows={4}
+                  value={(activeCourse.outcomes || []).join("\n")}
+                  onChange={(e) => updateCourse(activeTab.index, { outcomes: e.target.value.split("\n").map((s) => s.trim()).filter(Boolean) })}
+                />
+              </div>
             </div>
 
-            <h3 style={{ marginTop: 22, marginBottom: 10, fontSize: "1.05rem", color: "var(--gold-light)" }}>Course Fee Tiers</h3>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 22, marginBottom: 10 }}>
+              <h3 style={{ fontSize: "1.05rem", color: "var(--gold-light)" }}>Syllabus Modules</h3>
+              <button
+                type="button"
+                className="btn-outline"
+                style={{ padding: "6px 12px", fontSize: "0.78rem" }}
+                onClick={() => updateCourse(activeTab.index, { syllabus: [...(activeCourse.syllabus || []), { title: "New Module", desc: "Module description" }] })}
+              >
+                + Add Module
+              </button>
+            </div>
+            {(activeCourse.syllabus || []).map((mod, mIdx) => (
+              <div key={mIdx} className="syllabus-item" style={{ marginBottom: 10 }}>
+                <div className="form-grid">
+                  <div className="form-group">
+                    <label>Module Title</label>
+                    <input
+                      className="input"
+                      value={mod.title}
+                      onChange={(e) => {
+                        const next = [...activeCourse.syllabus];
+                        next[mIdx] = { ...mod, title: e.target.value };
+                        updateCourse(activeTab.index, { syllabus: next });
+                      }}
+                    />
+                  </div>
+                  <div className="form-group" style={{ justifyContent: "flex-end" }}>
+                    <button
+                      type="button"
+                      className="btn-outline"
+                      style={{ padding: "9px", borderColor: "#ef4444", color: "#fca5a5" }}
+                      onClick={() => updateCourse(activeTab.index, { syllabus: activeCourse.syllabus.filter((_, i) => i !== mIdx) })}
+                    >
+                      🗑 Remove Module
+                    </button>
+                  </div>
+                  <div className="form-group full">
+                    <label>Module Description</label>
+                    <input
+                      className="input"
+                      value={mod.desc}
+                      onChange={(e) => {
+                        const next = [...activeCourse.syllabus];
+                        next[mIdx] = { ...mod, desc: e.target.value };
+                        updateCourse(activeTab.index, { syllabus: next });
+                      }}
+                    />
+                  </div>
+                </div>
+              </div>
+            ))}
+
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 22, marginBottom: 10 }}>
+              <h3 style={{ fontSize: "1.05rem", color: "var(--gold-light)" }}>Course Fee Tiers</h3>
+              <button
+                type="button"
+                className="btn-outline"
+                style={{ padding: "6px 12px", fontSize: "0.78rem" }}
+                onClick={() => updateCourse(activeTab.index, { pricingTiers: [...(activeCourse.pricingTiers || []), { name: "New Tier", inr: "₹1,499", usd: "$45", desc: "Weekly classes", popular: false }] })}
+              >
+                + Add Tier
+              </button>
+            </div>
             {(activeCourse.pricingTiers || []).map((tier, tIdx) => (
               <div key={tIdx} className="syllabus-item" style={{ marginBottom: 10 }}>
                 <div className="form-grid">
@@ -455,7 +661,7 @@ export default function AdminDashboard({ initialAuthed, initialData }) {
           </div>
         )}
 
-        {/* 2. PRICING PLAN EDITOR */}
+        {/* PRICING PLAN EDITOR */}
         {activePlan && (
           <div className="card">
             <h2 style={{ marginBottom: 16 }}>Edit Pricing Plan: {activePlan.name}</h2>
@@ -501,14 +707,12 @@ export default function AdminDashboard({ initialAuthed, initialData }) {
           </div>
         )}
 
-        {/* 3. REVIEWS EDITOR */}
+        {/* REVIEWS EDITOR */}
         {activeTab.type === "reviews" && (
           <div className="card">
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
               <h2>Manage Scrolling Reviews ({cms.reviews.length})</h2>
-              <button type="button" className="btn-gold" style={{ padding: "8px 16px", fontSize: "0.84rem" }} onClick={addReview}>
-                + Add Review
-              </button>
+              <button type="button" className="btn-gold" style={{ padding: "8px 16px", fontSize: "0.84rem" }} onClick={addReview}>+ Add Review</button>
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               {cms.reviews.map((rev, idx) => (
@@ -527,9 +731,7 @@ export default function AdminDashboard({ initialAuthed, initialData }) {
                       <input className="input" value={rev.course} onChange={(e) => updateReview(idx, { course: e.target.value })} />
                     </div>
                     <div className="form-group" style={{ justifyContent: "flex-end" }}>
-                      <button type="button" className="btn-outline" style={{ padding: "10px", borderColor: "#ef4444", color: "#fca5a5" }} onClick={() => deleteReview(idx)}>
-                        🗑 Remove Review
-                      </button>
+                      <button type="button" className="btn-outline" style={{ padding: "10px", borderColor: "#ef4444", color: "#fca5a5" }} onClick={() => deleteReview(idx)}>🗑 Remove Review</button>
                     </div>
                     <div className="form-group full">
                       <label>Review Quote</label>
@@ -542,11 +744,20 @@ export default function AdminDashboard({ initialAuthed, initialData }) {
           </div>
         )}
 
-        {/* 4. ABOUT US EDITOR */}
+        {/* ABOUT US EDITOR */}
         {activeTab.type === "about" && (
           <div className="card">
             <h2 style={{ marginBottom: 16 }}>Edit About Us &amp; Teacher Info</h2>
             <div className="form-grid">
+              <ImageUploadField
+                label="Founder / Teacher Photo"
+                value={cms.about.founderPhoto}
+                onChange={(url) => setCms({ ...cms, about: { ...cms.about, founderPhoto: url || "/assets/maulana-usman-qasmi.jpg" } })}
+              />
+              <div className="form-group">
+                <label>About Page Main Title</label>
+                <input className="input" value={cms.about.pageTitle} onChange={(e) => setCms({ ...cms, about: { ...cms.about, pageTitle: e.target.value } })} />
+              </div>
               <div className="form-group">
                 <label>Founder / Principal Name</label>
                 <input className="input" value={cms.about.founderName} onChange={(e) => setCms({ ...cms, about: { ...cms.about, founderName: e.target.value } })} />
@@ -554,6 +765,10 @@ export default function AdminDashboard({ initialAuthed, initialData }) {
               <div className="form-group">
                 <label>Founder Credentials / Title</label>
                 <input className="input" value={cms.about.founderTitle} onChange={(e) => setCms({ ...cms, about: { ...cms.about, founderTitle: e.target.value } })} />
+              </div>
+              <div className="form-group">
+                <label>Founder Urdu Line</label>
+                <input className="input arabic-text" value={cms.about.founderUrdu} onChange={(e) => setCms({ ...cms, about: { ...cms.about, founderUrdu: e.target.value } })} />
               </div>
               <div className="form-group full">
                 <label>About Heading</label>
@@ -575,10 +790,10 @@ export default function AdminDashboard({ initialAuthed, initialData }) {
           </div>
         )}
 
-        {/* 5. CONTACT US EDITOR */}
+        {/* CONTACT & FOOTER EDITOR */}
         {activeTab.type === "contact" && (
           <div className="card">
-            <h2 style={{ marginBottom: 16 }}>Edit Contact Us &amp; Academy Info</h2>
+            <h2 style={{ marginBottom: 16 }}>Edit Contact Us, Announcement &amp; Footer</h2>
             <div className="form-grid">
               <div className="form-group">
                 <label>WhatsApp Digits (with country code, no +)</label>
@@ -599,6 +814,22 @@ export default function AdminDashboard({ initialAuthed, initialData }) {
               <div className="form-group full">
                 <label>Top Header Announcement Text</label>
                 <input className="input" value={cms.academy.announcement} onChange={(e) => setCms({ ...cms, academy: { ...cms.academy, announcement: e.target.value } })} />
+              </div>
+              <div className="form-group">
+                <label>Footer CTA Title</label>
+                <input className="input" value={cms.academy.footerCtaTitle} onChange={(e) => setCms({ ...cms, academy: { ...cms.academy, footerCtaTitle: e.target.value } })} />
+              </div>
+              <div className="form-group">
+                <label>Footer CTA Subtitle</label>
+                <input className="input" value={cms.academy.footerCtaSubtitle} onChange={(e) => setCms({ ...cms, academy: { ...cms.academy, footerCtaSubtitle: e.target.value } })} />
+              </div>
+              <div className="form-group">
+                <label>Footer Credit Name</label>
+                <input className="input" value={cms.academy.creditName} onChange={(e) => setCms({ ...cms, academy: { ...cms.academy, creditName: e.target.value } })} />
+              </div>
+              <div className="form-group">
+                <label>Footer Credit URL</label>
+                <input className="input" value={cms.academy.creditUrl} onChange={(e) => setCms({ ...cms, academy: { ...cms.academy, creditUrl: e.target.value } })} />
               </div>
             </div>
           </div>

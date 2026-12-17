@@ -15,7 +15,7 @@ export const metadata = {
 
 export default async function HomePage() {
   const cms = await getLiveCmsData();
-  const { academy, about, courses, plans, reviews } = cms;
+  const { academy, hero, about, courses, plans, reviews } = cms;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -54,7 +54,7 @@ export default async function HomePage() {
     <main>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      <HeroScrollAnimation />
+      <HeroScrollAnimation hero={hero} />
 
       <div className="stats-strip">
         <div className="container">
@@ -105,7 +105,7 @@ export default async function HomePage() {
       <section style={{ background: "rgba(255,255,255,0.015)" }}>
         <div className="container about-grid">
           <div className="card teacher-box">
-            <img src="/assets/maulana-usman-qasmi.jpg" alt={about.founderName || academy.founder} />
+            <img src={about.founderPhoto || "/assets/maulana-usman-qasmi.jpg"} alt={about.founderName || academy.founder} />
             <strong>{about.founderName || academy.founder}</strong>
             <span>{about.founderTitle}</span>
           </div>

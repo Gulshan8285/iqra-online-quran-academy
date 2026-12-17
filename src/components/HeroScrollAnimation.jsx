@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
-export default function HeroScrollAnimation() {
+export default function HeroScrollAnimation({ hero = {} }) {
   const trackRef = useRef(null);
   const [blend, setBlend] = useState(0);
   const [pct, setPct] = useState(0);
@@ -58,15 +58,15 @@ export default function HeroScrollAnimation() {
           <div className="hero-content">
             <div className="bismillah-pill">
               <span className="arabic-text">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</span>
-              <span>• 1-on-1 Live Worldwide</span>
+              <span>{hero.bismillahTag || "• 1-on-1 Live Worldwide"}</span>
             </div>
 
             <h1>
-              Learn Quran Online with <span>Tajweed &amp; Makharij</span>
+              {hero.titleMain || "Learn Quran Online with"} <span>{hero.titleHighlight || "Tajweed & Makharij"}</span>
             </h1>
-            <p className="hero-urdu arabic-text">قرآن کریم تجوید کے ساتھ گھر بیٹھے سیکھیں</p>
+            <p className="hero-urdu arabic-text">{hero.urduTagline || "قرآن کریم تجوید کے ساتھ گھر بیٹھے سیکھیں"}</p>
             <p className="hero-sub">
-              Live 1-on-1 Zoom &amp; Google Meet classes with <strong>Maulana Muhammad Usman Qasmi</strong> and certified female <strong>Aalimahs</strong>.
+              {hero.subtitle || "Live 1-on-1 Zoom & Google Meet classes with Maulana Muhammad Usman Qasmi and certified female Aalimahs."}
             </p>
 
             <div className="hero-btns">
@@ -75,9 +75,9 @@ export default function HeroScrollAnimation() {
             </div>
 
             <div className="hero-chips">
-              <span className="chip">✅ Free 3-Day Trial</span>
-              <span className="chip">🧕 Female Aalimahs</span>
-              <span className="chip">💎 From ₹1,499/mo</span>
+              <span className="chip">{hero.chip1 || "✅ Free 3-Day Trial"}</span>
+              <span className="chip">{hero.chip2 || "🧕 Female Aalimahs"}</span>
+              <span className="chip">{hero.chip3 || "💎 From ₹1,499/mo"}</span>
             </div>
           </div>
 
@@ -91,6 +91,9 @@ export default function HeroScrollAnimation() {
             </div>
 
             <div className="cinema-box">
+              {hero.bannerImage ? (
+                <img src={hero.bannerImage} alt="Academy Hero Banner" className="scene-svg" style={{ objectFit: "cover" }} />
+              ) : (
               <svg viewBox="0 0 800 500" className="scene-svg" aria-label="Young Qari teaching child to read and close the Holy Quran">
                 <defs>
                   <radialGradient id="bgGlow" cx="50%" cy="42%" r="60%">
@@ -197,6 +200,7 @@ export default function HeroScrollAnimation() {
                   </g>
                 </g>
               </svg>
+              )}
 
               <div className="scene-hud-bar">
                 <div className="book-mini" aria-hidden="true">
