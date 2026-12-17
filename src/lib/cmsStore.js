@@ -2,7 +2,9 @@ import fs from "fs";
 import path from "path";
 import { put, list, del } from "@vercel/blob";
 import { ACADEMY, COURSES, PLANS, REVIEWS } from "@/data/academyData";
+import { hasGistStorage, readGistJson, writeGistJson } from "@/lib/gistStore";
 
+const CMS_GIST_FILE = "cms-content.json";
 const BLOB_PREFIX = "cms-content-";
 const LOCAL_FILE = path.join(process.cwd(), ".cms-local.json");
 
@@ -72,6 +74,17 @@ function mergeWithDefaults(parsed) {
 }
 
 export async function getLiveCmsData() {
+  if (hasGistStorage()) {
+    try {
+      const json = await readGistJson(CMS_GIST_FILE);
+      if (json && typeof json === "object" && Object.keys(json).length > 0) {
+        return mergeWithDefaults(json);
+      }
+    } catch {
+      // Fall back cleanly
+    }
+  }
+
   if (process.env.BLOB_READ_WRITE_TOKEN) {
     try {
       const { blobs } = await list({ prefix: BLOB_PREFIX, limit: 25 });
@@ -112,6 +125,11 @@ export async function saveLiveCmsData(payload) {
     ...payload,
     updatedAt: new Date().toISOString()
   });
+
+  if (hasGistStorage()) {
+    await writeGistJson(CMS_GIST_FILE, merged);
+    return merged;
+  }
 
   if (process.env.BLOB_READ_WRITE_TOKEN) {
     const uniqueKey = `${BLOB_PREFIX}${Date.now()}.json`;

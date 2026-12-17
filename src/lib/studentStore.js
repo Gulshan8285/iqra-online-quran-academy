@@ -1,11 +1,22 @@
 import fs from "fs";
 import path from "path";
 import { put, list, del } from "@vercel/blob";
+import { hasGistStorage, readGistJson, writeGistJson } from "@/lib/gistStore";
 
+const STUDENTS_GIST_FILE = "students-db.json";
 const STUDENTS_PREFIX = "students-db-";
 const LOCAL_STUDENTS_FILE = path.join(process.cwd(), ".students-local.json");
 
 export async function getStudentsDb() {
+  if (hasGistStorage()) {
+    try {
+      const json = await readGistJson(STUDENTS_GIST_FILE);
+      if (Array.isArray(json)) return json;
+    } catch {
+      // Fallback cleanly
+    }
+  }
+
   if (process.env.BLOB_READ_WRITE_TOKEN) {
     try {
       const { blobs } = await list({ prefix: STUDENTS_PREFIX, limit: 25 });
@@ -43,6 +54,11 @@ export async function getStudentsDb() {
 
 export async function saveStudentsDb(students) {
   const cleanList = Array.isArray(students) ? students : [];
+
+  if (hasGistStorage()) {
+    await writeGistJson(STUDENTS_GIST_FILE, cleanList);
+    return cleanList;
+  }
 
   if (process.env.BLOB_READ_WRITE_TOKEN) {
     const key = `${STUDENTS_PREFIX}${Date.now()}.json`;
