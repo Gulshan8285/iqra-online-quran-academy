@@ -22,55 +22,87 @@ function formatDate(iso) {
   }
 }
 
+function formatSyllabusItem(item) {
+  if (!item) return "";
+  if (typeof item === "string") return item;
+  if (typeof item === "object") {
+    return item.title && item.desc ? `${item.title} — ${item.desc}` : item.title || item.desc || "";
+  }
+  return String(item);
+}
+
+function getSyllabusTitle(item, fallback) {
+  if (!item) return fallback;
+  if (typeof item === "string") return item;
+  if (typeof item === "object") return item.title || item.desc || fallback;
+  return fallback;
+}
+
+function getSyllabusDesc(item, fallback) {
+  if (!item) return fallback;
+  if (typeof item === "string") return fallback;
+  if (typeof item === "object") return item.desc || item.title || fallback;
+  return fallback;
+}
+
 function buildLessonModules(course) {
   const adminVideos = Array.isArray(course.videos) ? course.videos : [];
   const syllabusList = Array.isArray(course.syllabus) ? course.syllabus : [];
   const courseThumb = course.image || `/assets/courses/${course.slug}.jpg`;
 
-  const mappedAdmin = adminVideos.map((v, idx) => ({
-    id: v.id || `vid-${idx}`,
-    number: idx + 1,
-    title: v.title || `Lesson ${idx + 1}: ${course.title}`,
-    duration: v.duration || "18 mins",
-    description:
-      v.description ||
-      `Step-by-step practical lesson for ${course.title} with clear pronunciation, Tajweed guidance, and daily practice exercises.`,
-    topics:
-      syllabusList.length > 0
-        ? [
-            syllabusList[idx % syllabusList.length],
-            syllabusList[(idx + 1) % syllabusList.length],
-            "Live pronunciation & Makharij correction tips",
-            "Daily home revision & Sabaq practice"
-          ]
-        : [
-            course.brief || `Core concepts of ${course.title}`,
-            "Proper Arabic pronunciation & Tajweed rules",
-            "Guided recitation practice with teacher"
-          ],
-    youtubeUrl: v.youtubeUrl || "",
-    videoUrl: v.videoUrl || "",
-    thumbnail: courseThumb,
-    hasPlayableVideo: Boolean(v.youtubeUrl || v.videoUrl)
-  }));
+  const mappedAdmin = adminVideos.map((v, idx) => {
+    const syl = syllabusList[idx % Math.max(1, syllabusList.length)];
+    const sylNext = syllabusList[(idx + 1) % Math.max(1, syllabusList.length)];
+    return {
+      id: v.id || `vid-${idx}`,
+      number: idx + 1,
+      title: v.title || `Lesson ${idx + 1}: ${course.title}`,
+      duration: v.duration || "18 mins",
+      description:
+        v.description ||
+        `Step-by-step practical lesson for ${course.title} with clear pronunciation, Tajweed guidance, and daily practice exercises.`,
+      topics:
+        syllabusList.length > 0
+          ? [
+              formatSyllabusItem(syl),
+              formatSyllabusItem(sylNext),
+              "Live pronunciation & Makharij correction tips",
+              "Daily home revision & Sabaq practice"
+            ].filter(Boolean)
+          : [
+              course.brief || `Core concepts of ${course.title}`,
+              "Proper Arabic pronunciation & Tajweed rules",
+              "Guided recitation practice with teacher"
+            ],
+      youtubeUrl: v.youtubeUrl || "",
+      videoUrl: v.videoUrl || "",
+      thumbnail: courseThumb,
+      hasPlayableVideo: Boolean(v.youtubeUrl || v.videoUrl)
+    };
+  });
 
   const targetCount = Math.max(8, mappedAdmin.length);
   const defaultModules = [];
   for (let i = mappedAdmin.length; i < targetCount; i++) {
-    const topicMain = syllabusList[i % Math.max(1, syllabusList.length)] || `${course.title} — Module ${i + 1}`;
-    const topicNext = syllabusList[(i + 1) % Math.max(1, syllabusList.length)] || course.outcome || "Guided Tajweed & fluency practice";
+    const sylItem = syllabusList[i % Math.max(1, syllabusList.length)];
+    const sylNext = syllabusList[(i + 1) % Math.max(1, syllabusList.length)];
+    const topicTitle = getSyllabusTitle(sylItem, `${course.title} — Module ${i + 1}`);
+    const topicDetail = getSyllabusDesc(
+      sylItem,
+      course.outcome || `Guided Tajweed & fluency practice for ${course.title}`
+    );
     defaultModules.push({
       id: `mod-${i + 1}`,
       number: i + 1,
-      title: topicMain.length > 44 ? `${topicMain.slice(0, 42)}…` : topicMain,
+      title: topicTitle.length > 44 ? `${topicTitle.slice(0, 42)}…` : topicTitle,
       duration: `${15 + (i % 4) * 5} mins`,
-      description: `Module ${i + 1} covers ${topicMain}. In this session, our Qari / Female Aalimah walks through step-by-step examples, common mistakes to avoid, and live Sabaq revision.`,
+      description: `Module ${i + 1} (${topicTitle}): ${topicDetail}. Our Qari / Female Aalimah walks through step-by-step examples, common mistakes to avoid, and live Sabaq revision.`,
       topics: [
-        topicMain,
-        topicNext,
+        formatSyllabusItem(sylItem) || topicTitle,
+        formatSyllabusItem(sylNext) || "Guided Tajweed & fluency practice",
         "Teacher-guided repetition & pronunciation check",
         course.outcome || "Weekly progress & parent feedback"
-      ],
+      ].filter(Boolean),
       youtubeUrl: "",
       videoUrl: "",
       thumbnail: courseThumb,
