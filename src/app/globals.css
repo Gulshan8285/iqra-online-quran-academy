@@ -175,7 +175,7 @@ main {
 .brand-sub {
   font-size: 0.68rem;
   font-weight: 600;
-  color: var(--gold-light);
+  color: #e7cf8b;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -189,29 +189,29 @@ main {
 .nav-pill {
   padding: 8px 15px;
   border-radius: var(--pill);
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.18);
   font-size: 0.83rem;
   font-weight: 600;
-  color: var(--text);
+  color: #f8fafc;
   white-space: nowrap;
-  transition: background-color 0.2s ease, border-color 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
 .nav-pill:hover,
 .nav-pill.active {
-  background: rgba(234, 179, 8, 0.16);
-  border-color: var(--border-gold);
-  color: var(--gold-light);
+  background: rgba(231, 207, 139, 0.22);
+  border-color: rgba(231, 207, 139, 0.6);
+  color: #e7cf8b;
 }
 
 .mobile-menu-btn {
   display: none;
   padding: 7px 14px;
   border-radius: var(--pill);
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid var(--border);
-  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #ffffff;
   font-size: 0.8rem;
   font-weight: 700;
   cursor: pointer;

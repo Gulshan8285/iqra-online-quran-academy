@@ -37,7 +37,7 @@ export default function CourseBuyBox({ course, isLoggedIn, isOwned, academy }) {
       if (!res.ok) {
         setError(json.error || "Could not enroll");
       } else {
-        router.push(`/my-account/course/${course.slug}`);
+        router.push("/my-account");
         router.refresh();
       }
     } catch {
@@ -49,14 +49,14 @@ export default function CourseBuyBox({ course, isLoggedIn, isOwned, academy }) {
 
   if (isOwned) {
     return (
-      <div className="card" style={{ marginBottom: 18, borderColor: "#22c55e", background: "#062e20" }}>
-        <span className="popular-tag" style={{ background: "#22c55e" }}>✅ Already Enrolled</span>
-        <h3 style={{ fontSize: "1.2rem", marginBottom: 6 }}>You Own {course.title}</h3>
+      <div className="card" style={{ marginBottom: 18, borderColor: "#0f766e", background: "#f0fdf9" }}>
+        <span className="popular-tag" style={{ background: "#0f766e", color: "#fff" }}>Enrolled</span>
+        <h3 style={{ fontSize: "1.2rem", marginBottom: 6, color: "var(--emerald)" }}>You Own {course.title}</h3>
         <p style={{ fontSize: "0.85rem", color: "var(--muted)", marginBottom: 14 }}>
-          Open your classroom to watch recorded lessons &amp; join live 1-on-1 classes.
+          Open My Account &amp; My Courses to watch all recorded lessons for this course.
         </p>
-        <Link href={`/my-account/course/${course.slug}`} className="btn-gold" style={{ width: "100%" }}>
-          ▶ Open My Classroom →
+        <Link href="/my-account" className="btn-gold" style={{ width: "100%" }}>
+          Go to My Courses →
         </Link>
       </div>
     );

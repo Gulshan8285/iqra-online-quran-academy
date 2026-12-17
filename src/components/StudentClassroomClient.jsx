@@ -255,12 +255,9 @@ export default function StudentClassroomClient({ academy, course, student, enrol
                         Module {activeLesson.number}
                       </span>
                       <h2 style={{ fontSize: "clamp(1.08rem, 3vw, 1.35rem)", marginBottom: 6, color: "#ffffff" }}>{activeLesson.title}</h2>
-                      <p style={{ color: "#e2e8f0", fontSize: "0.86rem", marginBottom: 14, maxWidth: 540 }}>
+                      <p style={{ color: "#e2e8f0", fontSize: "0.86rem", marginBottom: 6, maxWidth: 540 }}>
                         1-on-1 live class on Zoom/Google Meet with {academy.founder} or a certified Female Aalimah.
                       </p>
-                      <a href={waUrl} target="_blank" rel="noopener noreferrer" className="btn-wa" style={{ width: "100%", justifyContent: "center" }}>
-                        Join 1-on-1 Live Class on WhatsApp
-                      </a>
                     </div>
                   </div>
                 )}
@@ -417,10 +414,6 @@ export default function StudentClassroomClient({ academy, course, student, enrol
                   <strong style={{ color: "var(--emerald)" }}>Course Level:</strong> {course.level || "All Ages"}
                 </div>
               </div>
-
-              <a href={waUrl} target="_blank" rel="noopener noreferrer" className="btn-wa" style={{ width: "100%", justifyContent: "center" }}>
-                Get Live 1-on-1 Class Link
-              </a>
             </aside>
           </div>
         </div>

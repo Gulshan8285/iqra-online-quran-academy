@@ -5,7 +5,6 @@ import { getStudentSession } from "@/lib/studentAuth";
 import { getStudentsDb } from "@/lib/studentStore";
 import PricingToggleGrid from "@/components/PricingToggleGrid";
 import CourseBuyBox from "@/components/CourseBuyBox";
-import WhatsAppForm from "@/components/WhatsAppForm";
 
 export const dynamic = "force-dynamic";
 
@@ -103,7 +102,6 @@ export default async function CourseDetailPage({ params }) {
 
         <aside id="course-enroll" style={{ position: "sticky", top: 108 }}>
           <CourseBuyBox course={course} isLoggedIn={Boolean(session)} isOwned={isOwned} academy={academy} />
-          <WhatsAppForm defaultCourse={course.title} title={`Or Book Free 3-Day Trial`} academy={academy} courses={courses} />
         </aside>
       </div>
     </main>
