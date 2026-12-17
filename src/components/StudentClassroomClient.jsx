@@ -4,9 +4,14 @@ import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 
 function extractYouTubeEmbed(url) {
-  if (!url) return null;
-  const match = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
-  return match ? `https://www.youtube-nocookie.com/embed/${match[1]}?rel=0&modestbranding=1&autoplay=0` : null;
+  if (!url || typeof url !== "string") return null;
+  const trimmed = url.trim();
+  const match = trimmed.match(
+    /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/
+  );
+  return match
+    ? `https://www.youtube-nocookie.com/embed/${match[1]}?rel=0&modestbranding=1`
+    : null;
 }
 
 function formatDate(iso) {
@@ -298,9 +303,9 @@ export default function StudentClassroomClient({ academy, course, student, enrol
               <div className="card lesson-strip-card">
                 <div className="lesson-strip-header">
                   <div>
-                    <h2 style={{ fontSize: "1.15rem" }}>🎞️ All Lessons ({lessons.length} Modules)</h2>
-                    <p style={{ fontSize: "0.8rem", color: "var(--muted)" }}>
-                      Swipe left-to-right &amp; tap any lesson to play
+                    <h2 style={{ fontSize: "1.18rem" }}>Course Curriculum ({lessons.length} Lessons)</h2>
+                    <p style={{ fontSize: "0.82rem", color: "var(--muted)" }}>
+                      Scroll left to right and select any lesson to watch
                     </p>
                   </div>
                   <div className="lesson-scroll-controls">
@@ -341,8 +346,8 @@ export default function StudentClassroomClient({ academy, course, student, enrol
                           </div>
                         </div>
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
-                          <span style={{ fontSize: "0.66rem", color: lesson.hasPlayableVideo ? "#6ee7b7" : "var(--gold-light)", fontWeight: 800 }}>
-                            {lesson.hasPlayableVideo ? "🎬 Video" : "📘 Module"}
+                          <span style={{ fontSize: "0.66rem", color: lesson.hasPlayableVideo ? "#6ee7b7" : "var(--gold-light)", fontWeight: 700 }}>
+                            {lesson.hasPlayableVideo ? "Video Ready" : "Live Module"}
                           </span>
                           <span style={{ fontSize: "0.66rem", color: "var(--muted)" }}>{lesson.duration}</span>
                         </div>
@@ -369,20 +374,20 @@ export default function StudentClassroomClient({ academy, course, student, enrol
             {/* Right Side Panel: What You Will Learn in This Video */}
             <aside className="classroom-side-panel">
               <div>
-                <span className="sec-pill" style={{ marginBottom: 6 }}>
-                  📖 Is Video Mein Kya Sikhaya Gaya Hai
+                <span className="sec-pill" style={{ marginBottom: 8 }}>
+                  Lesson Overview
                 </span>
-                <h2 style={{ fontSize: "1.18rem", color: "var(--gold-light)", marginBottom: 6 }}>
+                <h2 style={{ fontSize: "1.2rem", color: "var(--gold-light)", marginBottom: 6 }}>
                   Lesson {activeLesson.number}: {activeLesson.title}
                 </h2>
-                <p style={{ fontSize: "0.85rem", color: "var(--muted)", lineHeight: 1.55 }}>
+                <p style={{ fontSize: "0.86rem", color: "var(--muted)", lineHeight: 1.6 }}>
                   {activeLesson.description}
                 </p>
               </div>
 
               <div>
-                <h3 style={{ fontSize: "0.9rem", color: "#fff", marginBottom: 8 }}>
-                  ✅ Key Topics Covered in This Class:
+                <h3 style={{ fontSize: "0.9rem", color: "#fff", marginBottom: 8, fontWeight: 700 }}>
+                  What You Will Learn in This Lesson
                 </h3>
                 <ul className="classroom-topic-list">
                   {activeLesson.topics.map((topic, i) => (
