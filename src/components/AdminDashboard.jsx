@@ -315,8 +315,8 @@ function VideoUploadField({ value, onChange }) {
           value={value || ""}
           onChange={(e) => onChange(e.target.value)}
         />
-        <label className="btn-outline" style={{ padding: "10px 14px", fontSize: "0.8rem", cursor: "pointer", whiteSpace: "nowrap" }}>
-          {uploading ? (progress > 0 ? `Uploading ${progress}%...` : "Uploading Video...") : "📤 Upload Video"}
+        <label className="btn-gold" style={{ padding: "10px 16px", fontSize: "0.82rem", cursor: "pointer", whiteSpace: "nowrap" }}>
+          {uploading ? (progress > 0 ? `Uploading ${progress}%...` : "Uploading Video...") : "📤 Upload Video (Up to 1000 MB)"}
           <input type="file" accept="video/*" style={{ display: "none" }} onChange={handleFile} disabled={uploading} />
         </label>
       </div>
@@ -850,6 +850,134 @@ export default function AdminDashboard({ initialAuthed, initialData, initialStud
               </div>
             </div>
 
+            {/* HIGHLIGHTED COURSE VIDEOS SECTION (AT TOP FOR EASY ACCESS) */}
+            <div
+              style={{
+                marginTop: 22,
+                marginBottom: 22,
+                padding: 18,
+                borderRadius: 16,
+                background: "rgba(16, 185, 129, 0.08)",
+                border: "2px solid #c9a24d"
+              }}
+            >
+              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12, marginBottom: 12 }}>
+                <div>
+                  <h3 style={{ fontSize: "1.15rem", color: "#e7cf8b", marginBottom: 4 }}>
+                    🎬 Upload &amp; Manage Course Videos (Step-by-Step)
+                  </h3>
+                  <p style={{ fontSize: "0.82rem", color: "#cbd5e1", lineHeight: 1.5 }}>
+                    <strong>Step 1:</strong> Click <strong>+ Add Video Lesson</strong> &nbsp;•&nbsp;
+                    <strong>Step 2:</strong> Paste an <strong>Unlisted YouTube Link</strong> OR click <strong>📤 Upload Video (Up to 1000 MB)</strong> &nbsp;•&nbsp;
+                    <strong>Step 3:</strong> Uploaded videos auto-save &amp; appear in Students&apos; <strong>My Courses</strong>!
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="btn-gold"
+                  style={{ padding: "10px 18px", fontSize: "0.84rem" }}
+                  onClick={() =>
+                    updateCourse(activeTab.index, {
+                      videos: [
+                        ...(activeCourse.videos || []),
+                        { id: `vid_${Date.now()}`, title: `Lesson ${(activeCourse.videos || []).length + 1}: New Video`, duration: "15 mins", description: "", youtubeUrl: "", videoUrl: "" }
+                      ]
+                    })
+                  }
+                >
+                  + Add Video Lesson
+                </button>
+              </div>
+
+              {(activeCourse.videos || []).length === 0 ? (
+                <div style={{ padding: "14px 16px", borderRadius: 12, background: "rgba(0,0,0,0.22)", border: "1px dashed rgba(231,207,139,0.45)", fontSize: "0.85rem", color: "#e7cf8b" }}>
+                  No video lessons added yet for <strong>{activeCourse.title}</strong>. Click <strong>+ Add Video Lesson</strong> on the right to upload your first video!
+                </div>
+              ) : (
+                (activeCourse.videos || []).map((vid, vIdx) => (
+                  <div key={vid.id || vIdx} className="syllabus-item" style={{ marginBottom: 12, borderColor: "rgba(231,207,139,0.35)" }}>
+                    <div className="form-grid">
+                      <div className="form-group">
+                        <label>Lesson Title</label>
+                        <input
+                          className="input"
+                          value={vid.title}
+                          onChange={(e) => {
+                            const next = [...(activeCourse.videos || [])];
+                            next[vIdx] = { ...vid, title: e.target.value };
+                            updateCourse(activeTab.index, { videos: next });
+                          }}
+                        />
+                      </div>
+                      <div className="form-group">
+                        <label>Duration (e.g. 18 mins)</label>
+                        <div style={{ display: "flex", gap: 8 }}>
+                          <input
+                            className="input"
+                            value={vid.duration || ""}
+                            onChange={(e) => {
+                              const next = [...(activeCourse.videos || [])];
+                              next[vIdx] = { ...vid, duration: e.target.value };
+                              updateCourse(activeTab.index, { videos: next });
+                            }}
+                          />
+                          <button
+                            type="button"
+                            className="btn-outline"
+                            style={{ padding: "8px 12px", borderColor: "#ef4444", color: "#fca5a5" }}
+                            onClick={() => updateCourse(activeTab.index, { videos: activeCourse.videos.filter((_, i) => i !== vIdx) })}
+                          >
+                            🗑
+                          </button>
+                        </div>
+                      </div>
+                      <div className="form-group full">
+                        <label>Option 1: Paste Unlisted YouTube Video Link (Recommended for fast playback)</label>
+                        <input
+                          className="input"
+                          placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/..."
+                          value={vid.youtubeUrl || ""}
+                          onChange={(e) => {
+                            const next = [...(activeCourse.videos || [])];
+                            next[vIdx] = { ...vid, youtubeUrl: e.target.value };
+                            updateCourse(activeTab.index, { videos: next });
+                          }}
+                        />
+                      </div>
+                      <div className="form-group full">
+                        <label>Option 2: Direct Video File Upload (MP4 / WebM — Up to 1000 MB)</label>
+                        <VideoUploadField
+                          value={vid.videoUrl || ""}
+                          onChange={(url) => {
+                            const nextVideos = [...(activeCourse.videos || [])];
+                            nextVideos[vIdx] = { ...vid, videoUrl: url };
+                            const nextCourses = [...cms.courses];
+                            nextCourses[activeTab.index] = { ...nextCourses[activeTab.index], videos: nextVideos };
+                            const nextCms = { ...cms, courses: nextCourses };
+                            setCms(nextCms);
+                            handleSave(nextCms);
+                          }}
+                        />
+                      </div>
+                      <div className="form-group full">
+                        <label>What Students Learn in This Video (Lesson Notes)</label>
+                        <input
+                          className="input"
+                          placeholder="e.g., Makharij of Huroof Halqiyyah & practice exercises"
+                          value={vid.description || ""}
+                          onChange={(e) => {
+                            const next = [...(activeCourse.videos || [])];
+                            next[vIdx] = { ...vid, description: e.target.value };
+                            updateCourse(activeTab.index, { videos: next });
+                          }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 22, marginBottom: 10 }}>
               <h3 style={{ fontSize: "1.05rem", color: "var(--gold-light)" }}>Syllabus Modules</h3>
               <button
@@ -967,108 +1095,6 @@ export default function AdminDashboard({ initialAuthed, initialData, initialStud
               </div>
             ))}
 
-            {/* Course Videos (Unlisted/Private YouTube Link OR Direct Video File Upload) */}
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 24, marginBottom: 10 }}>
-              <div>
-                <h3 style={{ fontSize: "1.05rem", color: "var(--gold-light)" }}>🎬 Course Videos (Only Visible to Enrolled Students)</h3>
-                <span style={{ fontSize: "0.78rem", color: "var(--soft)" }}>Paste an Unlisted YouTube link OR upload an MP4 video directly.</span>
-              </div>
-              <button
-                type="button"
-                className="btn-gold"
-                style={{ padding: "7px 14px", fontSize: "0.78rem" }}
-                onClick={() =>
-                  updateCourse(activeTab.index, {
-                    videos: [
-                      ...(activeCourse.videos || []),
-                      { id: `vid_${Date.now()}`, title: "Lesson 1: Introduction", duration: "15 mins", description: "", youtubeUrl: "", videoUrl: "" }
-                    ]
-                  })
-                }
-              >
-                + Add Video Lesson
-              </button>
-            </div>
-            {(activeCourse.videos || []).map((vid, vIdx) => (
-              <div key={vid.id || vIdx} className="syllabus-item" style={{ marginBottom: 12 }}>
-                <div className="form-grid">
-                  <div className="form-group">
-                    <label>Lesson Title</label>
-                    <input
-                      className="input"
-                      value={vid.title}
-                      onChange={(e) => {
-                        const next = [...(activeCourse.videos || [])];
-                        next[vIdx] = { ...vid, title: e.target.value };
-                        updateCourse(activeTab.index, { videos: next });
-                      }}
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label>Duration (e.g. 18 mins)</label>
-                    <div style={{ display: "flex", gap: 8 }}>
-                      <input
-                        className="input"
-                        value={vid.duration || ""}
-                        onChange={(e) => {
-                          const next = [...(activeCourse.videos || [])];
-                          next[vIdx] = { ...vid, duration: e.target.value };
-                          updateCourse(activeTab.index, { videos: next });
-                        }}
-                      />
-                      <button
-                        type="button"
-                        className="btn-outline"
-                        style={{ padding: "8px 12px", borderColor: "#ef4444", color: "#fca5a5" }}
-                        onClick={() => updateCourse(activeTab.index, { videos: activeCourse.videos.filter((_, i) => i !== vIdx) })}
-                      >
-                        🗑
-                      </button>
-                    </div>
-                  </div>
-                  <div className="form-group full">
-                    <label>Option 1: Unlisted / Private YouTube Video Link</label>
-                    <input
-                      className="input"
-                      placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/..."
-                      value={vid.youtubeUrl || ""}
-                      onChange={(e) => {
-                        const next = [...(activeCourse.videos || [])];
-                        next[vIdx] = { ...vid, youtubeUrl: e.target.value };
-                        updateCourse(activeTab.index, { videos: next });
-                      }}
-                    />
-                  </div>
-                  <div className="form-group full">
-                    <label>Option 2: Direct Video File Upload (MP4 / WebM)</label>
-                    <VideoUploadField
-                      value={vid.videoUrl || ""}
-                      onChange={(url) => {
-                        const nextVideos = [...(activeCourse.videos || [])];
-                        nextVideos[vIdx] = { ...vid, videoUrl: url };
-                        const nextCourses = [...cms.courses];
-                        nextCourses[activeTab.index] = { ...nextCourses[activeTab.index], videos: nextVideos };
-                        const nextCms = { ...cms, courses: nextCourses };
-                        setCms(nextCms);
-                        handleSave(nextCms);
-                      }}
-                    />
-                  </div>
-                  <div className="form-group full">
-                    <label>Lesson Notes (Optional)</label>
-                    <input
-                      className="input"
-                      value={vid.description || ""}
-                      onChange={(e) => {
-                        const next = [...(activeCourse.videos || [])];
-                        next[vIdx] = { ...vid, description: e.target.value };
-                        updateCourse(activeTab.index, { videos: next });
-                      }}
-                    />
-                  </div>
-                </div>
-              </div>
-            ))}
           </div>
         )}
 

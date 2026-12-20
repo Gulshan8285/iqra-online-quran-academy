@@ -74,12 +74,12 @@ export default function SiteHeader({ academy = ACADEMY, isLoggedIn = false }) {
               </Link>
             ) : (
               <Link
-                href="/login"
+                href="/login?mode=signup"
                 className={`nav-pill ${isActive("/login") ? "active" : ""}`}
-                style={{ background: "rgba(234, 179, 8, 0.16)", borderColor: "var(--border-gold)", color: "var(--gold-light)" }}
+                style={{ background: "rgba(234, 179, 8, 0.2)", borderColor: "var(--border-gold)", color: "#e7cf8b", fontWeight: 700 }}
                 onClick={() => setMenuOpen(false)}
               >
-                Login / Sign Up
+                Create New Account
               </Link>
             )}
           </nav>

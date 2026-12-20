@@ -14,7 +14,7 @@ export default async function StudentClassroomPage({ params }) {
 
   const students = await getStudentsDb();
   const student = students.find((s) => s.id === session.id);
-  if (!student) redirect("/login");
+  if (!student) redirect("/login?mode=signup&deleted=1&redirect=/my-account");
 
   const { academy, courses } = await getLiveCmsData();
   const course = courses.find((c) => c.slug === slug);

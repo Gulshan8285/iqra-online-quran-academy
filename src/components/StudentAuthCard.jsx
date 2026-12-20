@@ -1,11 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
-export default function StudentAuthCard({ redirectTo = "/my-account" }) {
+export default function StudentAuthCard({
+  redirectTo = "/my-account",
+  initialMode = "login",
+  deletedNotice = false
+}) {
   const router = useRouter();
-  const [mode, setMode] = useState("login"); // "login" | "signup"
+  const [mode, setMode] = useState(initialMode); // "login" | "signup"
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -13,6 +17,12 @@ export default function StudentAuthCard({ redirectTo = "/my-account" }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (deletedNotice) {
+      fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+    }
+  }, [deletedNotice]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -61,12 +71,29 @@ export default function StudentAuthCard({ redirectTo = "/my-account" }) {
           style={{ flex: 1, padding: "10px 14px" }}
           onClick={() => { setMode("signup"); setError(""); }}
         >
-          Create Account
+          Create New Account
         </button>
       </div>
 
+      {deletedNotice && (
+        <div
+          style={{
+            padding: "10px 14px",
+            borderRadius: 12,
+            background: "rgba(184, 134, 45, 0.14)",
+            border: "1px solid var(--border-gold)",
+            color: "var(--emerald)",
+            fontSize: "0.84rem",
+            fontWeight: 600,
+            marginBottom: 14
+          }}
+        >
+          Your previous account is no longer active. Please create a new account below to continue.
+        </div>
+      )}
+
       <h1 style={{ fontSize: "1.45rem", marginBottom: 6 }}>
-        {mode === "login" ? "Welcome Back to Student Portal" : "Create Your Student Account"}
+        {mode === "login" ? "Welcome Back to Student Portal" : "Create New Account"}
       </h1>
       <p style={{ fontSize: "0.86rem", color: "var(--muted)", marginBottom: 18 }}>
         {mode === "login"

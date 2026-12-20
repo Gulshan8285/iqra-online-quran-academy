@@ -16,7 +16,7 @@ export default async function MyAccountPage() {
 
   const students = await getStudentsDb();
   const student = students.find((s) => s.id === session.id);
-  if (!student) redirect("/login?redirect=/my-account");
+  if (!student) redirect("/login?mode=signup&deleted=1&redirect=/my-account");
 
   const { courses } = await getLiveCmsData();
   return <MyAccountClient student={sanitizeStudent(student)} courses={courses} />;

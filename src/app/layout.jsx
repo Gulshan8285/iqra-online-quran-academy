@@ -5,6 +5,7 @@ import SideFloatStack from "@/components/SideFloatStack";
 import { ACADEMY } from "@/data/academyData";
 import { getLiveCmsData } from "@/lib/cmsStore";
 import { getStudentSession } from "@/lib/studentAuth";
+import { getStudentsDb } from "@/lib/studentStore";
 
 export const dynamic = "force-dynamic";
 
@@ -42,6 +43,11 @@ export const metadata = {
 
 export default async function RootLayout({ children }) {
   const [cms, studentSession] = await Promise.all([getLiveCmsData(), getStudentSession()]);
+  let hasValidStudent = false;
+  if (studentSession?.id) {
+    const students = await getStudentsDb();
+    hasValidStudent = students.some((s) => s.id === studentSession.id);
+  }
 
   return (
     <html lang="en">
@@ -54,7 +60,7 @@ export default async function RootLayout({ children }) {
         />
       </head>
       <body>
-        <SiteHeader academy={cms.academy} isLoggedIn={Boolean(studentSession)} />
+        <SiteHeader academy={cms.academy} isLoggedIn={hasValidStudent} />
         {children}
         <SiteFooter academy={cms.academy} courses={cms.courses} />
         <SideFloatStack academy={cms.academy} />
