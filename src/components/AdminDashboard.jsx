@@ -15,13 +15,62 @@ function readFileAsBase64(file) {
   });
 }
 
+async function ghJsonFetch(url, token, method = "GET", bodyObj = null) {
+  const res = await fetch(url, {
+    method,
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: "application/vnd.github+json",
+      "Content-Type": "application/json",
+      "X-GitHub-Api-Version": "2022-11-28"
+    },
+    body: bodyObj ? JSON.stringify(bodyObj) : undefined
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(json.message || `GitHub API error (${res.status})`);
+  }
+  return json;
+}
+
+function createGitBlobWithProgress(repo, token, base64Content, onProgress) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", `https://api.github.com/repos/${repo}/git/blobs`);
+    xhr.setRequestHeader("Authorization", `Bearer ${token}`);
+    xhr.setRequestHeader("Accept", "application/vnd.github+json");
+    xhr.setRequestHeader("Content-Type", "application/json");
+    xhr.setRequestHeader("X-GitHub-Api-Version", "2022-11-28");
+
+    xhr.upload.onprogress = (ev) => {
+      if (ev.lengthComputable && onProgress) {
+        onProgress(ev.loaded / ev.total);
+      }
+    };
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        try {
+          const data = JSON.parse(xhr.responseText);
+          resolve(data.sha);
+        } catch {
+          reject(new Error("Invalid response from storage"));
+        }
+      } else {
+        reject(new Error(`Chunk upload failed (${xhr.status})`));
+      }
+    };
+    xhr.onerror = () => reject(new Error("Network interrupted during chunk upload"));
+    xhr.send(JSON.stringify({ content: base64Content, encoding: "base64" }));
+  });
+}
+
 async function uploadMediaSmart(file, onProgress) {
-  const MAX_DIRECT_BYTES = 95 * 1024 * 1024;
+  const MAX_DIRECT_BYTES = 1000 * 1024 * 1024; // 1000 MB
   if (file.size > MAX_DIRECT_BYTES) {
-    throw new Error("File is larger than 95 MB. Please compress it or paste an Unlisted YouTube link.");
+    throw new Error("File is larger than 1000 MB. Please compress it or paste an Unlisted YouTube link.");
   }
 
-  // Fast <1s server upload for files <= 3.5 MB
+  // 1. Fast <1s server upload for files <= 3.5 MB
   if (file.size <= 3.5 * 1024 * 1024) {
     const fd = new FormData();
     fd.append("file", file);
@@ -39,7 +88,6 @@ async function uploadMediaSmart(file, onProgress) {
     return json.url;
   }
 
-  // Direct browser-to-GitHub upload for >3.5 MB (bypasses Vercel 4.5 MB serverless limit)
   const cfgRes = await fetch("/api/admin/upload-config");
   const cfg = await cfgRes.json().catch(() => ({}));
   if (!cfgRes.ok || !cfg.repo || !cfg.token) {
@@ -47,39 +95,126 @@ async function uploadMediaSmart(file, onProgress) {
   }
 
   const safeName = (file.name || "video.mp4").replace(/[^a-zA-Z0-9._-]/g, "-");
-  const filename = `uploads/${Date.now()}-${safeName}`;
-  const base64Content = await readFileAsBase64(file);
 
-  return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    xhr.open("PUT", `https://api.github.com/repos/${cfg.repo}/contents/${filename}`);
-    xhr.setRequestHeader("Authorization", `Bearer ${cfg.token}`);
-    xhr.setRequestHeader("Accept", "application/vnd.github+json");
-    xhr.setRequestHeader("Content-Type", "application/json");
-    xhr.setRequestHeader("X-GitHub-Api-Version", "2022-11-28");
+  // 2. Single direct browser-to-GitHub upload for 3.5 MB - 45 MB
+  if (file.size <= 45 * 1024 * 1024) {
+    const filename = `uploads/${Date.now()}-${safeName}`;
+    const base64Content = await readFileAsBase64(file);
 
-    xhr.upload.onprogress = (ev) => {
-      if (ev.lengthComputable && onProgress) {
-        const pct = Math.min(99, Math.round((ev.loaded / ev.total) * 100));
-        onProgress(pct);
-      }
-    };
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open("PUT", `https://api.github.com/repos/${cfg.repo}/contents/${filename}`);
+      xhr.setRequestHeader("Authorization", `Bearer ${cfg.token}`);
+      xhr.setRequestHeader("Accept", "application/vnd.github+json");
+      xhr.setRequestHeader("Content-Type", "application/json");
+      xhr.setRequestHeader("X-GitHub-Api-Version", "2022-11-28");
 
-    xhr.onload = () => {
-      if (xhr.status >= 200 && xhr.status < 300) {
-        const publicUrl =
-          file.size <= 18 * 1024 * 1024
-            ? `https://cdn.jsdelivr.net/gh/${cfg.repo}@main/${filename}`
-            : `https://raw.githubusercontent.com/${cfg.repo}/main/${filename}`;
-        resolve(publicUrl);
-      } else {
-        reject(new Error(`Direct upload failed (${xhr.status}). Please try again.`));
-      }
-    };
+      xhr.upload.onprogress = (ev) => {
+        if (ev.lengthComputable && onProgress) {
+          onProgress(Math.min(99, Math.round((ev.loaded / ev.total) * 100)));
+        }
+      };
 
-    xhr.onerror = () => reject(new Error("Network connection interrupted during upload."));
-    xhr.send(JSON.stringify({ message: `Upload ${safeName}`, content: base64Content }));
+      xhr.onload = () => {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          const publicUrl =
+            file.size <= 18 * 1024 * 1024
+              ? `https://cdn.jsdelivr.net/gh/${cfg.repo}@main/${filename}`
+              : `https://raw.githubusercontent.com/${cfg.repo}/main/${filename}`;
+          resolve(publicUrl);
+        } else {
+          reject(new Error(`Direct upload failed (${xhr.status}). Please try again.`));
+        }
+      };
+
+      xhr.onerror = () => reject(new Error("Network connection interrupted during upload."));
+      xhr.send(JSON.stringify({ message: `Upload ${safeName}`, content: base64Content }));
+    });
+  }
+
+  // 3. Zero-lag Chunked Parallel Upload for 45 MB - 1000 MB (10 MB slices, never loads full file into RAM)
+  const CHUNK_SIZE = 10 * 1024 * 1024; // 10 MB per slice
+  const totalChunks = Math.ceil(file.size / CHUNK_SIZE);
+  const uploadId = `vid_${Date.now()}`;
+  const chunkProgress = new Array(totalChunks).fill(0);
+  const blobShas = new Array(totalChunks);
+  const chunkFiles = new Array(totalChunks);
+
+  const reportOverall = () => {
+    if (!onProgress) return;
+    const sum = chunkProgress.reduce((a, b) => a + b, 0);
+    onProgress(Math.min(96, Math.round((sum / totalChunks) * 96)));
+  };
+
+  let nextIdx = 0;
+  const CONCURRENCY = 3;
+  const worker = async () => {
+    while (true) {
+      const idx = nextIdx++;
+      if (idx >= totalChunks) break;
+      const start = idx * CHUNK_SIZE;
+      const end = Math.min(file.size, start + CHUNK_SIZE);
+      const slice = file.slice(start, end);
+      const b64 = await readFileAsBase64(slice);
+      const sha = await createGitBlobWithProgress(cfg.repo, cfg.token, b64, (frac) => {
+        chunkProgress[idx] = frac;
+        reportOverall();
+      });
+      chunkProgress[idx] = 1;
+      blobShas[idx] = sha;
+      chunkFiles[idx] = `part-${String(idx).padStart(4, "0")}.bin`;
+      reportOverall();
+    }
+  };
+
+  await Promise.all(Array.from({ length: Math.min(CONCURRENCY, totalChunks) }, () => worker()));
+
+  const manifest = {
+    id: uploadId,
+    name: safeName,
+    totalSize: file.size,
+    chunkSize: CHUNK_SIZE,
+    chunkCount: totalChunks,
+    mimeType: file.type || "video/mp4",
+    files: chunkFiles
+  };
+  const manifestSha = await createGitBlobWithProgress(
+    cfg.repo,
+    cfg.token,
+    btoa(unescape(encodeURIComponent(JSON.stringify(manifest))))
+  );
+
+  const refData = await ghJsonFetch(`https://api.github.com/repos/${cfg.repo}/git/ref/heads/main`, cfg.token);
+  const baseCommitSha = refData.object.sha;
+  const commitData = await ghJsonFetch(`https://api.github.com/repos/${cfg.repo}/git/commits/${baseCommitSha}`, cfg.token);
+
+  const treeItems = [
+    { path: `chunks/${uploadId}/manifest.json`, mode: "100644", type: "blob", sha: manifestSha },
+    ...chunkFiles.map((fname, idx) => ({
+      path: `chunks/${uploadId}/${fname}`,
+      mode: "100644",
+      type: "blob",
+      sha: blobShas[idx]
+    }))
+  ];
+
+  const newTree = await ghJsonFetch(`https://api.github.com/repos/${cfg.repo}/git/trees`, cfg.token, "POST", {
+    base_tree: commitData.tree.sha,
+    tree: treeItems
   });
+
+  const newCommit = await ghJsonFetch(`https://api.github.com/repos/${cfg.repo}/git/commits`, cfg.token, "POST", {
+    message: `Upload ${safeName} (${Math.round(file.size / (1024 * 1024))} MB)`,
+    tree: newTree.sha,
+    parents: [baseCommitSha]
+  });
+
+  await ghJsonFetch(`https://api.github.com/repos/${cfg.repo}/git/refs/heads/main`, cfg.token, "PATCH", {
+    sha: newCommit.sha
+  });
+
+  if (onProgress) onProgress(100);
+  return `/api/video/stream?id=${uploadId}`;
 }
 
 function ImageUploadField({ label, value, onChange, helpText }) {
