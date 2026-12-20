@@ -2,27 +2,104 @@
 
 import { useState } from "react";
 
+function readFileAsBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = String(reader.result || "");
+      const idx = result.indexOf(",");
+      resolve(idx >= 0 ? result.slice(idx + 1) : result);
+    };
+    reader.onerror = () => reject(new Error("Could not read file"));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function uploadMediaSmart(file, onProgress) {
+  const MAX_DIRECT_BYTES = 95 * 1024 * 1024;
+  if (file.size > MAX_DIRECT_BYTES) {
+    throw new Error("File is larger than 95 MB. Please compress it or paste an Unlisted YouTube link.");
+  }
+
+  // Fast <1s server upload for files <= 3.5 MB
+  if (file.size <= 3.5 * 1024 * 1024) {
+    const fd = new FormData();
+    fd.append("file", file);
+    const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
+    const text = await res.text();
+    let json = {};
+    try {
+      json = JSON.parse(text);
+    } catch {
+      throw new Error(`Upload failed (${res.status}). Please try again.`);
+    }
+    if (!res.ok || !json.url) {
+      throw new Error(json.error || `Upload failed (${res.status})`);
+    }
+    return json.url;
+  }
+
+  // Direct browser-to-GitHub upload for >3.5 MB (bypasses Vercel 4.5 MB serverless limit)
+  const cfgRes = await fetch("/api/admin/upload-config");
+  const cfg = await cfgRes.json().catch(() => ({}));
+  if (!cfgRes.ok || !cfg.repo || !cfg.token) {
+    throw new Error(cfg.error || "Admin session expired. Please refresh and login again.");
+  }
+
+  const safeName = (file.name || "video.mp4").replace(/[^a-zA-Z0-9._-]/g, "-");
+  const filename = `uploads/${Date.now()}-${safeName}`;
+  const base64Content = await readFileAsBase64(file);
+
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("PUT", `https://api.github.com/repos/${cfg.repo}/contents/${filename}`);
+    xhr.setRequestHeader("Authorization", `Bearer ${cfg.token}`);
+    xhr.setRequestHeader("Accept", "application/vnd.github+json");
+    xhr.setRequestHeader("Content-Type", "application/json");
+    xhr.setRequestHeader("X-GitHub-Api-Version", "2022-11-28");
+
+    xhr.upload.onprogress = (ev) => {
+      if (ev.lengthComputable && onProgress) {
+        const pct = Math.min(99, Math.round((ev.loaded / ev.total) * 100));
+        onProgress(pct);
+      }
+    };
+
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        const publicUrl =
+          file.size <= 18 * 1024 * 1024
+            ? `https://cdn.jsdelivr.net/gh/${cfg.repo}@main/${filename}`
+            : `https://raw.githubusercontent.com/${cfg.repo}/main/${filename}`;
+        resolve(publicUrl);
+      } else {
+        reject(new Error(`Direct upload failed (${xhr.status}). Please try again.`));
+      }
+    };
+
+    xhr.onerror = () => reject(new Error("Network connection interrupted during upload."));
+    xhr.send(JSON.stringify({ message: `Upload ${safeName}`, content: base64Content }));
+  });
+}
+
 function ImageUploadField({ label, value, onChange, helpText }) {
   const [uploading, setUploading] = useState(false);
+  const [statusMsg, setStatusMsg] = useState("");
 
   const handleFile = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setUploading(true);
+    setStatusMsg("");
     try {
-      const fd = new FormData();
-      fd.append("file", file);
-      const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
-      const json = await res.json();
-      if (res.ok && json.url) {
-        onChange(json.url);
-      } else {
-        alert(json.error || "Upload failed");
-      }
-    } catch {
-      alert("Network error during upload");
+      const url = await uploadMediaSmart(file);
+      onChange(url);
+      setStatusMsg("✅ Image Uploaded!");
+    } catch (err) {
+      setStatusMsg(`❌ ${err?.message || "Upload failed"}`);
     } finally {
       setUploading(false);
+      e.target.value = "";
     }
   };
 
@@ -59,6 +136,11 @@ function ImageUploadField({ label, value, onChange, helpText }) {
           </button>
         )}
       </div>
+      {statusMsg && (
+        <span style={{ fontSize: "0.78rem", fontWeight: 700, color: statusMsg.startsWith("✅") ? "#6ee7b7" : "#fca5a5", marginTop: 4 }}>
+          {statusMsg}
+        </span>
+      )}
       {helpText && <span style={{ fontSize: "0.74rem", color: "var(--soft)" }}>{helpText}</span>}
     </div>
   );
@@ -66,41 +148,54 @@ function ImageUploadField({ label, value, onChange, helpText }) {
 
 function VideoUploadField({ value, onChange }) {
   const [uploading, setUploading] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [statusMsg, setStatusMsg] = useState("");
 
   const handleFile = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setUploading(true);
+    setProgress(0);
+    setStatusMsg("");
     try {
-      const fd = new FormData();
-      fd.append("file", file);
-      const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
-      const json = await res.json();
-      if (res.ok && json.url) {
-        onChange(json.url);
-      } else {
-        alert(json.error || "Video upload failed");
-      }
-    } catch {
-      alert("Network error during video upload");
+      const url = await uploadMediaSmart(file, (pct) => setProgress(pct));
+      onChange(url);
+      setStatusMsg("✅ Video Uploaded & Saved Live!");
+    } catch (err) {
+      setStatusMsg(`❌ ${err?.message || "Video upload failed"}`);
     } finally {
       setUploading(false);
+      setProgress(0);
+      e.target.value = "";
     }
   };
 
   return (
-    <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
-      <input
-        className="input"
-        style={{ flex: 1, minWidth: 180 }}
-        placeholder="Uploaded video URL (or click Upload Video)"
-        value={value || ""}
-        onChange={(e) => onChange(e.target.value)}
-      />
-      <label className="btn-outline" style={{ padding: "10px 14px", fontSize: "0.8rem", cursor: "pointer", whiteSpace: "nowrap" }}>
-        {uploading ? "Uploading Video..." : "📤 Upload Video"}
-        <input type="file" accept="video/*" style={{ display: "none" }} onChange={handleFile} disabled={uploading} />
-      </label>
+    <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+        <input
+          className="input"
+          style={{ flex: 1, minWidth: 180 }}
+          placeholder="Uploaded video URL (or click Upload Video)"
+          value={value || ""}
+          onChange={(e) => onChange(e.target.value)}
+        />
+        <label className="btn-outline" style={{ padding: "10px 14px", fontSize: "0.8rem", cursor: "pointer", whiteSpace: "nowrap" }}>
+          {uploading ? (progress > 0 ? `Uploading ${progress}%...` : "Uploading Video...") : "📤 Upload Video"}
+          <input type="file" accept="video/*" style={{ display: "none" }} onChange={handleFile} disabled={uploading} />
+        </label>
+      </div>
+      {statusMsg && (
+        <span
+          style={{
+            fontSize: "0.8rem",
+            fontWeight: 700,
+            color: statusMsg.startsWith("✅") ? "#6ee7b7" : "#fca5a5"
+          }}
+        >
+          {statusMsg}
+        </span>
+      )}
     </div>
   );
 }
@@ -814,9 +909,13 @@ export default function AdminDashboard({ initialAuthed, initialData, initialStud
                     <VideoUploadField
                       value={vid.videoUrl || ""}
                       onChange={(url) => {
-                        const next = [...(activeCourse.videos || [])];
-                        next[vIdx] = { ...vid, videoUrl: url };
-                        updateCourse(activeTab.index, { videos: next });
+                        const nextVideos = [...(activeCourse.videos || [])];
+                        nextVideos[vIdx] = { ...vid, videoUrl: url };
+                        const nextCourses = [...cms.courses];
+                        nextCourses[activeTab.index] = { ...nextCourses[activeTab.index], videos: nextVideos };
+                        const nextCms = { ...cms, courses: nextCourses };
+                        setCms(nextCms);
+                        handleSave(nextCms);
                       }}
                     />
                   </div>
