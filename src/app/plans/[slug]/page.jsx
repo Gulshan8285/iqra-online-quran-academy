@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLiveCmsData } from "@/lib/cmsStore";
-import WhatsAppForm from "@/components/WhatsAppForm";
+import { getStudentSession } from "@/lib/studentAuth";
+import { getStudentsDb } from "@/lib/studentStore";
+import CourseBuyBox from "@/components/CourseBuyBox";
 
 export const dynamic = "force-dynamic";
 
@@ -19,9 +21,27 @@ export async function generateMetadata({ params }) {
 
 export default async function PlanDetailPage({ params }) {
   const { slug } = await params;
-  const { academy, courses, plans } = await getLiveCmsData();
+  const [{ courses, plans }, session] = await Promise.all([getLiveCmsData(), getStudentSession()]);
   const plan = plans.find((p) => p.slug === slug);
   if (!plan) notFound();
+
+  const targetCourse =
+    courses.find((c) => c.title.toLowerCase() === String(plan.includedCourses?.[0] || "").toLowerCase()) ||
+    courses[0];
+
+  let isOwned = false;
+  if (session && targetCourse) {
+    const students = await getStudentsDb();
+    const stu = students.find((s) => s.id === session.id);
+    isOwned = Boolean(stu?.purchasedCourses?.some((p) => p.slug === targetCourse.slug));
+  }
+
+  const planCourseProxy = {
+    ...targetCourse,
+    title: `${plan.name} (${targetCourse.title})`,
+    startingPrice: plan.inr,
+    pricingTiers: [{ name: plan.name, inr: plan.inr, usd: plan.usd }]
+  };
 
   return (
     <main>
@@ -60,12 +80,7 @@ export default async function PlanDetailPage({ params }) {
         </div>
 
         <aside style={{ position: "sticky", top: 108 }}>
-          <WhatsAppForm
-            defaultCourse={plan.includedCourses?.[0]}
-            title={`Enroll in ${plan.name}`}
-            academy={academy}
-            courses={courses}
-          />
+          <CourseBuyBox course={planCourseProxy} isLoggedIn={Boolean(session)} isOwned={isOwned} />
         </aside>
       </div>
     </main>

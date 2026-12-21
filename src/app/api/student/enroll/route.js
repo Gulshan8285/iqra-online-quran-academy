@@ -18,10 +18,19 @@ export async function POST(request) {
   }
 
   try {
-    const { courseSlug, planName, pricePaid, paymentRef } = await request.json();
+    const { courseSlug, planName, pricePaid, paymentRef, screenshotUrl } = await request.json();
     const slug = String(courseSlug || "").trim();
+    const utr = String(paymentRef || "").trim();
+    const receipt = String(screenshotUrl || "").trim();
+
     if (!slug) {
       return NextResponse.json({ error: "Course slug is required" }, { status: 400 });
+    }
+    if (utr.length < 6) {
+      return NextResponse.json({ error: "Please enter a valid UTR / Transaction number (min 6 characters)." }, { status: 400 });
+    }
+    if (!receipt) {
+      return NextResponse.json({ error: "Please upload your payment screenshot before unlocking the course." }, { status: 400 });
     }
 
     const students = await getStudentsDb();
@@ -37,7 +46,8 @@ export async function POST(request) {
         slug,
         planName: String(planName || "Standard Enrollment"),
         pricePaid: String(pricePaid || "₹1,499/mo"),
-        paymentRef: String(paymentRef || "Direct Portal Enrollment"),
+        paymentRef: utr,
+        screenshotUrl: receipt,
         enrolledAt: new Date().toISOString()
       });
     }

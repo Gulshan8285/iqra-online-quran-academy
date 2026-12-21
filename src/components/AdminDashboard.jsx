@@ -1218,12 +1218,25 @@ export default function AdminDashboard({ initialAuthed, initialData, initialStud
                           <span style={{ fontSize: "0.78rem", color: "var(--soft)" }}>No courses purchased yet.</span>
                         ) : (
                           stu.purchasedCourses.map((pc) => (
-                            <span key={pc.slug} className="city-pill" style={{ padding: "4px 10px", fontSize: "0.76rem" }}>
-                              ✅ {pc.slug} ({pc.pricePaid})
+                            <span key={pc.slug} className="city-pill" style={{ padding: "5px 11px", fontSize: "0.76rem", display: "inline-flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                              <span>✅ {pc.slug} ({pc.pricePaid})</span>
+                              {pc.paymentRef && (
+                                <span style={{ color: "#e7cf8b", fontWeight: 700 }}>• UTR: {pc.paymentRef}</span>
+                              )}
+                              {pc.screenshotUrl && (
+                                <a
+                                  href={pc.screenshotUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  style={{ color: "#6ee7b7", textDecoration: "underline", fontWeight: 700 }}
+                                >
+                                  🧾 Screenshot
+                                </a>
+                              )}
                               <button
                                 type="button"
                                 onClick={() => handleStudentAction(stu.id, "revoke", pc.slug)}
-                                style={{ marginLeft: 6, background: "transparent", border: "none", color: "#fca5a5", cursor: "pointer", fontWeight: 800 }}
+                                style={{ marginLeft: 4, background: "transparent", border: "none", color: "#fca5a5", cursor: "pointer", fontWeight: 800 }}
                                 title="Revoke access"
                               >
                                 ✕
