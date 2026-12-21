@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import QRCode from "qrcode";
 
 const UPI_ID = "mohdsalman476742.rzp@rxairtel";
 const UPI_MERCHANT = "Mufti Usman";
@@ -10,7 +11,8 @@ const UPI_MC = "8299";
 
 function parseInrAmount(inrString) {
   const digits = String(inrString || "1499").replace(/[^0-9]/g, "");
-  return digits || "1499";
+  const num = Number(digits || "1499");
+  return Number.isFinite(num) && num > 0 ? num.toFixed(2) : "1499.00";
 }
 
 export default function CourseBuyBox({ course, isLoggedIn, isOwned }) {
@@ -18,6 +20,8 @@ export default function CourseBuyBox({ course, isLoggedIn, isOwned }) {
   const tiers = course.pricingTiers || [{ name: "Standard Plan", inr: course.startingPrice || "₹1,499", usd: "$45" }];
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [showCheckout, setShowCheckout] = useState(false);
+  const [txnRef] = useState(() => `JIQ${Date.now()}`);
+  const [qrDataUrl, setQrDataUrl] = useState("");
   const [utrNumber, setUtrNumber] = useState("");
   const [screenshotUrl, setScreenshotUrl] = useState("");
   const [uploadingShot, setUploadingShot] = useState(false);
@@ -25,11 +29,43 @@ export default function CourseBuyBox({ course, isLoggedIn, isOwned }) {
   const [error, setError] = useState("");
 
   const activeTier = tiers[selectedIdx] || tiers[0];
-  const amount = parseInrAmount(activeTier.inr);
-  const upiParams = `pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(UPI_MERCHANT)}&mc=${UPI_MC}&cu=INR&am=${encodeURIComponent(amount)}&tn=${encodeURIComponent(course.title)}`;
+  const lockedAmount = parseInrAmount(activeTier.inr);
+
+  // mode=02 + tr + am locks the exact amount in GPay / PhonePe / Paytm / BHIM so the payer cannot edit it
+  const upiParams = useMemo(() => {
+    return (
+      `pa=${encodeURIComponent(UPI_ID)}` +
+      `&pn=${encodeURIComponent(UPI_MERCHANT)}` +
+      `&mc=${UPI_MC}` +
+      `&mode=02` +
+      `&tr=${encodeURIComponent(txnRef)}` +
+      `&am=${encodeURIComponent(lockedAmount)}` +
+      `&cu=INR` +
+      `&tn=${encodeURIComponent(`${course.title} - ${activeTier.name}`)}`
+    );
+  }, [txnRef, lockedAmount, course.title, activeTier.name]);
+
   const gpayUri = `tez://upi/pay?${upiParams}`;
   const phonepeUri = `phonepe://pay?${upiParams}`;
   const genericUpiUri = `upi://pay?${upiParams}`;
+
+  useEffect(() => {
+    let cancelled = false;
+    QRCode.toDataURL(genericUpiUri, {
+      width: 280,
+      margin: 2,
+      color: { dark: "#092e24", light: "#ffffff" }
+    })
+      .then((url) => {
+        if (!cancelled) setQrDataUrl(url);
+      })
+      .catch(() => {
+        if (!cancelled) setQrDataUrl("");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [genericUpiUri]);
 
   const handleOpenPayment = () => {
     if (!isLoggedIn) {
@@ -128,7 +164,7 @@ export default function CourseBuyBox({ course, isLoggedIn, isOwned }) {
       <span className="sec-pill" style={{ marginBottom: 8 }}>Buy &amp; Unlock Course</span>
       <h3 style={{ fontSize: "1.2rem", marginBottom: 6 }}>Unlock {course.title}</h3>
       <p style={{ fontSize: "0.84rem", color: "var(--muted)", marginBottom: 12 }}>
-        Pay via QR Code, Google Pay, or PhonePe and submit your UTR number &amp; payment screenshot to unlock all course videos.
+        Select your plan below to generate a dynamic amount-locked QR Code, pay via Google Pay / PhonePe, and submit UTR + screenshot.
       </p>
 
       <div className="form-group" style={{ marginBottom: 14 }}>
@@ -150,12 +186,12 @@ export default function CourseBuyBox({ course, isLoggedIn, isOwned }) {
       {!showCheckout ? (
         <button type="button" onClick={handleOpenPayment} className="btn-gold" style={{ width: "100%" }}>
           {isLoggedIn
-            ? `Pay ${activeTier.inr} via QR / UPI →`
+            ? `Pay ${activeTier.inr} via Dynamic QR / UPI →`
             : `Create Account / Login to Pay (${activeTier.inr}) →`}
         </button>
       ) : (
         <form onSubmit={handleConfirmPurchase} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-          {/* Step 1: QR Code + Direct GPay / PhonePe Apps */}
+          {/* Step 1: Dynamic Amount-Locked QR Code + Direct GPay / PhonePe Apps */}
           <div
             style={{
               padding: 14,
@@ -166,27 +202,45 @@ export default function CourseBuyBox({ course, isLoggedIn, isOwned }) {
               textAlign: "center"
             }}
           >
-            <div style={{ fontSize: "0.78rem", fontWeight: 700, color: "#e7cf8b", marginBottom: 4 }}>
-              STEP 1 • SCAN QR OR OPEN UPI APP
+            <div style={{ fontSize: "0.75rem", fontWeight: 700, color: "#e7cf8b", marginBottom: 4 }}>
+              STEP 1 • DYNAMIC AMOUNT-LOCKED QR CODE
             </div>
-            <div style={{ fontSize: "1.05rem", fontWeight: 800, marginBottom: 10 }}>
+            <div style={{ fontSize: "1.08rem", fontWeight: 800, marginBottom: 6 }}>
               Pay {activeTier.inr} to {UPI_MERCHANT}
+            </div>
+            <div
+              style={{
+                display: "inline-block",
+                padding: "3px 10px",
+                borderRadius: 999,
+                background: "rgba(231, 207, 139, 0.16)",
+                border: "1px solid rgba(231, 207, 139, 0.4)",
+                color: "#e7cf8b",
+                fontSize: "0.72rem",
+                fontWeight: 700,
+                marginBottom: 10
+              }}
+            >
+              🔒 Fixed Amount: ₹{lockedAmount} (Non-Editable)
             </div>
 
             <div
               style={{
                 background: "#ffffff",
-                padding: 8,
+                padding: 10,
                 borderRadius: 14,
                 maxWidth: 230,
                 margin: "0 auto 12px"
               }}
             >
               <img
-                src="/assets/payment-qr.jpg"
-                alt="Scan to pay Mufti Usman UPI QR Code"
-                style={{ width: "100%", height: "auto", borderRadius: 10 }}
+                src={qrDataUrl || "/assets/payment-qr.jpg"}
+                alt={`Dynamic UPI QR Code for ${activeTier.inr} to ${UPI_MERCHANT}`}
+                style={{ width: "100%", height: "auto", borderRadius: 8 }}
               />
+              <div style={{ fontSize: "0.72rem", color: "#092e24", fontWeight: 700, marginTop: 6 }}>
+                {UPI_MERCHANT} • ₹{lockedAmount}
+              </div>
             </div>
 
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 8 }}>
