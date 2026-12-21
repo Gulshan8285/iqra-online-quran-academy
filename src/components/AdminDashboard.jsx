@@ -351,14 +351,71 @@ export default function AdminDashboard({ initialAuthed, initialData, initialStud
     courses: true,
     plans: false,
     reviews: false,
-    students: false,
+    payments: true,
+    students: true,
     about: false,
     contact: false
   });
   const [saving, setSaving] = useState(false);
   const [saveStatus, setSaveStatus] = useState("");
+  const [refreshingPayments, setRefreshingPayments] = useState(false);
 
   const toggleGroup = (g) => setOpenGroups((prev) => ({ ...prev, [g]: !prev[g] }));
+
+  const formatPaymentDate = (iso) => {
+    if (!iso) return "—";
+    try {
+      return new Date(iso).toLocaleString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true
+      });
+    } catch {
+      return iso;
+    }
+  };
+
+  const allPayments = (students || [])
+    .flatMap((stu) =>
+      (stu.purchasedCourses || []).map((pc) => {
+        const courseObj = (cms.courses || []).find((c) => c.slug === pc.slug);
+        const amountDigits = Number(String(pc.pricePaid || "0").replace(/[^0-9]/g, "")) || 0;
+        return {
+          studentId: stu.id,
+          studentName: stu.name,
+          studentEmail: stu.email,
+          studentPhone: stu.phone,
+          studentCity: stu.city || "India",
+          courseSlug: pc.slug,
+          courseTitle: courseObj?.title || pc.slug,
+          planName: pc.planName || "Standard Plan",
+          pricePaid: pc.pricePaid || "₹1,499",
+          amountDigits,
+          paymentRef: pc.paymentRef || "—",
+          screenshotUrl: pc.screenshotUrl || "",
+          enrolledAt: pc.enrolledAt || stu.createdAt
+        };
+      })
+    )
+    .sort((a, b) => new Date(b.enrolledAt || 0) - new Date(a.enrolledAt || 0));
+
+  const totalRevenueInr = allPayments.reduce((sum, p) => sum + p.amountDigits, 0);
+
+  const refreshStudentsDb = async () => {
+    setRefreshingPayments(true);
+    try {
+      const res = await fetch("/api/admin/students", { cache: "no-store" });
+      if (res.ok) {
+        const json = await res.json();
+        setStudents(json.students || []);
+      }
+    } finally {
+      setRefreshingPayments(false);
+    }
+  };
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -664,7 +721,26 @@ export default function AdminDashboard({ initialAuthed, initialData, initialStud
           )}
         </div>
 
-        {/* 5. Students & Enrollments Database */}
+        {/* 5. Payments & Receipts */}
+        <div className="admin-drop-group">
+          <button type="button" className="admin-drop-btn" onClick={() => toggleGroup("payments")}>
+            <span>💳 Payments ({allPayments.length})</span>
+            <span>{openGroups.payments ? "▾" : "▸"}</span>
+          </button>
+          {openGroups.payments && (
+            <div className="admin-drop-list">
+              <button
+                type="button"
+                className={`admin-nav-item ${activeTab.type === "payments" ? "active" : ""}`}
+                onClick={() => setActiveTab({ type: "payments", index: 0 })}
+              >
+                All Payments, UTR &amp; Receipts
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* 6. Students & Enrollments Database */}
         <div className="admin-drop-group">
           <button type="button" className="admin-drop-btn" onClick={() => toggleGroup("students")}>
             <span>👥 Students DB ({students.length})</span>
@@ -1181,6 +1257,107 @@ export default function AdminDashboard({ initialAuthed, initialData, initialStud
           </div>
         )}
 
+        {/* PAYMENTS & RECEIPTS FULL DETAILS */}
+        {activeTab.type === "payments" && (
+          <div className="card">
+            <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12, marginBottom: 16 }}>
+              <div>
+                <h2 style={{ marginBottom: 4 }}>💳 Student Payments &amp; Receipts ({allPayments.length})</h2>
+                <p style={{ fontSize: "0.85rem", color: "var(--muted)" }}>
+                  Complete payment records with amount paid, plan, date &amp; time, UTR number, and uploaded payment screenshots.
+                </p>
+              </div>
+              <button
+                type="button"
+                className="btn-outline"
+                style={{ padding: "8px 14px", fontSize: "0.82rem" }}
+                onClick={refreshStudentsDb}
+                disabled={refreshingPayments}
+              >
+                {refreshingPayments ? "Refreshing..." : "↻ Refresh Payments"}
+              </button>
+            </div>
+
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12, marginBottom: 18 }}>
+              <div className="syllabus-item" style={{ borderColor: "rgba(231, 207, 139, 0.4)" }}>
+                <span style={{ fontSize: "0.75rem", color: "var(--muted)", textTransform: "uppercase", fontWeight: 700 }}>Total Payments</span>
+                <strong style={{ fontSize: "1.35rem", color: "#e7cf8b", display: "block", marginTop: 4 }}>{allPayments.length} Verified</strong>
+              </div>
+              <div className="syllabus-item" style={{ borderColor: "rgba(110, 231, 183, 0.4)" }}>
+                <span style={{ fontSize: "0.75rem", color: "var(--muted)", textTransform: "uppercase", fontWeight: 700 }}>Total Amount Received</span>
+                <strong style={{ fontSize: "1.35rem", color: "#6ee7b7", display: "block", marginTop: 4 }}>₹{totalRevenueInr.toLocaleString("en-IN")}</strong>
+              </div>
+              <div className="syllabus-item">
+                <span style={{ fontSize: "0.75rem", color: "var(--muted)", textTransform: "uppercase", fontWeight: 700 }}>Registered Students</span>
+                <strong style={{ fontSize: "1.35rem", color: "#ffffff", display: "block", marginTop: 4 }}>{students.length} Students</strong>
+              </div>
+            </div>
+
+            {allPayments.length === 0 ? (
+              <p style={{ color: "var(--soft)" }}>
+                No payments submitted yet. Whenever a student pays via QR / UPI and submits UTR + screenshot, full payment details will appear here immediately.
+              </p>
+            ) : (
+              <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+                {allPayments.map((pay, idx) => (
+                  <div key={`${pay.studentId}-${pay.courseSlug}-${idx}`} className="syllabus-item" style={{ borderColor: "rgba(231, 207, 139, 0.3)" }}>
+                    <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}>
+                      <div style={{ flex: 1, minWidth: 230 }}>
+                        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginBottom: 6 }}>
+                          <strong style={{ fontSize: "1.05rem", color: "#ffffff" }}>{pay.studentName}</strong>
+                          <span className="city-pill" style={{ padding: "3px 10px", fontSize: "0.76rem", background: "rgba(16,185,129,0.18)", color: "#6ee7b7", borderColor: "rgba(110,231,183,0.4)" }}>
+                            ✅ Paid: {pay.pricePaid}
+                          </span>
+                          <span className="city-pill" style={{ padding: "3px 10px", fontSize: "0.74rem", color: "#e7cf8b" }}>
+                            {pay.courseTitle} • {pay.planName}
+                          </span>
+                        </div>
+                        <div style={{ fontSize: "0.82rem", color: "var(--muted)", display: "flex", flexWrap: "wrap", gap: "6px 16px", marginBottom: 6 }}>
+                          <span>✉️ {pay.studentEmail}</span>
+                          <span>📞 {pay.studentPhone}</span>
+                          <span>📍 {pay.studentCity}</span>
+                        </div>
+                        <div style={{ fontSize: "0.82rem", color: "#cbd5e1", display: "flex", flexWrap: "wrap", gap: "6px 16px" }}>
+                          <span>🧾 <strong style={{ color: "#e7cf8b" }}>UTR / Ref:</strong> {pay.paymentRef}</span>
+                          <span>📅 <strong style={{ color: "#e7cf8b" }}>Payment Date:</strong> {formatPaymentDate(pay.enrolledAt)}</span>
+                        </div>
+                      </div>
+
+                      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                        {pay.screenshotUrl ? (
+                          <a
+                            href={pay.screenshotUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 10px", borderRadius: 10, background: "rgba(255,255,255,0.06)", border: "1px solid rgba(110,231,183,0.45)", color: "#6ee7b7", fontSize: "0.78rem", fontWeight: 700 }}
+                          >
+                            <img
+                              src={pay.screenshotUrl}
+                              alt={`Receipt for ${pay.studentName}`}
+                              style={{ width: 38, height: 38, objectFit: "cover", borderRadius: 6 }}
+                            />
+                            <span>View Receipt ↗</span>
+                          </a>
+                        ) : (
+                          <span style={{ fontSize: "0.76rem", color: "var(--soft)" }}>No screenshot</span>
+                        )}
+                        <button
+                          type="button"
+                          className="btn-outline"
+                          style={{ padding: "7px 10px", fontSize: "0.74rem", borderColor: "#ef4444", color: "#fca5a5" }}
+                          onClick={() => handleStudentAction(pay.studentId, "revoke", pay.courseSlug)}
+                        >
+                          Revoke
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
         {/* STUDENTS & ENROLLMENTS DATABASE VIEWER */}
         {activeTab.type === "students" && (
           <div className="card">
@@ -1213,35 +1390,53 @@ export default function AdminDashboard({ initialAuthed, initialData, initialStud
                         </button>
                       </div>
 
-                      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 10 }}>
+                      <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 10 }}>
                         {(stu.purchasedCourses || []).length === 0 ? (
                           <span style={{ fontSize: "0.78rem", color: "var(--soft)" }}>No courses purchased yet.</span>
                         ) : (
                           stu.purchasedCourses.map((pc) => (
-                            <span key={pc.slug} className="city-pill" style={{ padding: "5px 11px", fontSize: "0.76rem", display: "inline-flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-                              <span>✅ {pc.slug} ({pc.pricePaid})</span>
-                              {pc.paymentRef && (
-                                <span style={{ color: "#e7cf8b", fontWeight: 700 }}>• UTR: {pc.paymentRef}</span>
-                              )}
-                              {pc.screenshotUrl && (
-                                <a
-                                  href={pc.screenshotUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  style={{ color: "#6ee7b7", textDecoration: "underline", fontWeight: 700 }}
+                            <div
+                              key={pc.slug}
+                              style={{
+                                padding: "8px 12px",
+                                borderRadius: 10,
+                                background: "rgba(255,255,255,0.04)",
+                                border: "1px solid rgba(231,207,139,0.28)",
+                                display: "flex",
+                                flexWrap: "wrap",
+                                alignItems: "center",
+                                justifyContent: "space-between",
+                                gap: 8,
+                                fontSize: "0.78rem"
+                              }}
+                            >
+                              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "6px 12px" }}>
+                                <strong style={{ color: "#6ee7b7" }}>✅ {pc.slug}</strong>
+                                <span style={{ color: "#e7cf8b", fontWeight: 700 }}>Paid: {pc.pricePaid} ({pc.planName || "Standard"})</span>
+                                {pc.paymentRef && <span>UTR: <strong>{pc.paymentRef}</strong></span>}
+                                {pc.enrolledAt && <span style={{ color: "var(--muted)" }}>Date: {formatPaymentDate(pc.enrolledAt)}</span>}
+                              </div>
+                              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                                {pc.screenshotUrl && (
+                                  <a
+                                    href={pc.screenshotUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    style={{ color: "#6ee7b7", textDecoration: "underline", fontWeight: 700 }}
+                                  >
+                                    🧾 View Screenshot ↗
+                                  </a>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={() => handleStudentAction(stu.id, "revoke", pc.slug)}
+                                  style={{ background: "transparent", border: "none", color: "#fca5a5", cursor: "pointer", fontWeight: 800 }}
+                                  title="Revoke access"
                                 >
-                                  🧾 Screenshot
-                                </a>
-                              )}
-                              <button
-                                type="button"
-                                onClick={() => handleStudentAction(stu.id, "revoke", pc.slug)}
-                                style={{ marginLeft: 4, background: "transparent", border: "none", color: "#fca5a5", cursor: "pointer", fontWeight: 800 }}
-                                title="Revoke access"
-                              >
-                                ✕
-                              </button>
-                            </span>
+                                  ✕
+                                </button>
+                              </div>
+                            </div>
                           ))
                         )}
                       </div>
