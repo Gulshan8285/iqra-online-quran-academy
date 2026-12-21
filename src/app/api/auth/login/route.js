@@ -1,17 +1,16 @@
 import { NextResponse } from "next/server";
 import { getStudentsDb, sanitizeStudent } from "@/lib/studentStore";
-import { verifyPassword, createStudentToken, STUDENT_COOKIE } from "@/lib/studentAuth";
+import { createStudentToken, STUDENT_COOKIE } from "@/lib/studentAuth";
 
 export async function POST(request) {
   try {
-    const { email, password } = await request.json();
+    const { email } = await request.json();
     const cleanEmail = String(email || "").trim().toLowerCase();
-    const cleanPass = String(password || "");
 
     const students = await getStudentsDb();
     const student = students.find((s) => s.email === cleanEmail);
-    if (!student || !verifyPassword(cleanPass, student.passwordHash)) {
-      return NextResponse.json({ error: "Invalid email or password" }, { status: 401 });
+    if (!student) {
+      return NextResponse.json({ error: "No account found with this email. Please create a new account." }, { status: 401 });
     }
 
     const token = createStudentToken(student.id, student.email);
